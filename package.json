@@ -1,0 +1,15 @@
+{
+  "name": "been-there-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "openapi:generate": "pnpm --filter @been-there/api-client generate"
+  }
+}

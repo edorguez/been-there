@@ -62,7 +62,7 @@ jobs:
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.x
+          version: v2.16
           working-directory: backend
 
       - name: Verify OpenAPI 3.1 spec has no drift

@@ -11,7 +11,7 @@
 - [x] **T1.1 — Monorepo, Docs & Antigravity Customization Harness** *(Depends on: none)*
   - **Scope:** Root `LICENSE` (MIT), `README.md`, `AGENTS.md`, `docs/SPEC.md`, `docs/TASKS.md`, and 7 `.agents/skills/` (`sdd-lifecycle`, `go-sqlc-backend`, `rn-unistyles-motion`, `code-reviewer`, `logo-design`, `app-store-screenshots`, `deployment-ops`).
   - **Done when:** All rules and skills follow Antigravity frontmatter/structure conventions and cleanly document the full SDD loop.
-- [ ] **T1.2 — Local Infrastructure (`docker-compose.yml`, `.env.example`, `Makefile`)** *(Depends on: T1.1)*
+- [x] **T1.2 — Local Infrastructure (`docker-compose.yml`, `.env.example`, `Makefile`)** *(Depends on: T1.1)*
   - **Scope:** PostgreSQL 17 + PostGIS 3.5 + `pg_trgm` init SQL, Redis 7, MinIO + bucket initializer, `.env.example`, unified `Makefile`.
   - **Done when:** `docker compose up -d` brings all services healthy, PostGIS & `pg_trgm` are active, and `been-there-media` bucket exists in MinIO.
 - [ ] **T1.3 — Go Modular Monolith Skeleton & OpenAPI 3.1 Export** *(Depends on: T1.2)*

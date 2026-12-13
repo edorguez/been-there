@@ -3,6 +3,7 @@ package health
 import (
 	"context"
 	"net/http"
+	"reflect"
 
 	"github.com/danielgtaylor/huma/v2"
 )
@@ -15,6 +16,8 @@ type Output struct {
 
 // RegisterRoutes attaches health endpoints to the Huma v2 API.
 func RegisterRoutes(api huma.API, svc *Service) {
+	reportSchema := huma.SchemaFromType(api.OpenAPI().Components.Schemas, reflect.TypeOf(Report{}))
+
 	huma.Register(api, huma.Operation{
 		OperationID: "get-health",
 		Method:      http.MethodGet,
@@ -24,7 +27,14 @@ func RegisterRoutes(api huma.API, svc *Service) {
 		Tags:        []string{"Health"},
 		Responses: map[string]*huma.Response{
 			"200": {Description: "Service is healthy"},
-			"503": {Description: "One or more dependencies are unavailable"},
+			"503": {
+				Description: "One or more dependencies are unavailable",
+				Content: map[string]*huma.MediaType{
+					"application/json": {
+						Schema: reportSchema,
+					},
+				},
+			},
 		},
 	}, func(ctx context.Context, _ *struct{}) (*Output, error) {
 		report := svc.Check(ctx)

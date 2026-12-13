@@ -11,13 +11,14 @@
   "scripts": {
     "generate": "openapi-typescript openapi.json -o src/schema.d.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "echo 'api-client lint ok'",
-    "test": "echo 'api-client test ok'"
+    "lint": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test src/index.test.ts"
   },
   "dependencies": {
     "openapi-fetch": "^0.17.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "openapi-typescript": "^7.13.0",
     "typescript": "~6.0.3"
   }

@@ -12,13 +12,13 @@
   - **Scope:** Root `LICENSE` (MIT), `README.md`, `AGENTS.md`, `docs/SPEC.md`, `docs/TASKS.md`, and 7 `.agents/skills/` (`sdd-lifecycle`, `go-sqlc-backend`, `rn-unistyles-motion`, `code-reviewer`, `logo-design`, `app-store-screenshots`, `deployment-ops`).
   - **Done when:** All rules and skills follow Antigravity frontmatter/structure conventions and cleanly document the full SDD loop.
 - [x] **T1.2 — Local Infrastructure (`docker-compose.yml`, `.env.example`, `Makefile`)** *(Depends on: T1.1)*
-  - **Scope:** PostgreSQL 17 + PostGIS 3.5 + `pg_trgm` init SQL, Redis 7, MinIO + bucket initializer, `.env.example`, unified `Makefile`.
-  - **Done when:** `docker compose up -d` brings all services healthy, PostGIS & `pg_trgm` are active, and `been-there-media` bucket exists in MinIO.
+  - **Scope:** PostgreSQL 17 + PostGIS 3.5 + `pg_trgm` init SQL, Redis 7, RustFS (Apache 2.0 S3-compatible local storage), `.env.example`, unified `Makefile`.
+  - **Done when:** `docker compose up -d` brings all services healthy, PostGIS & `pg_trgm` are active, and RustFS S3 endpoint responds cleanly.
 - [x] **T1.3 — Go Modular Monolith Skeleton & OpenAPI 3.1 Export** *(Depends on: T1.2)*
-  - **Scope:** `backend/AGENTS.md`, `go.mod`, `internal/platform/{config,db,redis,storage,http}`, `internal/modules/health`, `cmd/api`, `cmd/openapi`, `sqlc.yaml`, `.golangci.yml`, `Dockerfile`, unit & HTTP tests.
+  - **Scope:** `backend/AGENTS.md`, `go.mod`, `internal/platform/{config,db,redis,storage,httpserver}`, `internal/modules/health`, `cmd/api`, `cmd/openapi`, `sqlc.yaml`, `.golangci.yml`, `Dockerfile`, unit & HTTP tests.
   - **Done when:** `go test -race ./...` passes, `golangci-lint run` is clean, `/v1/health` responds with DB/Redis checks, and `cmd/openapi` outputs deterministic `packages/api-client/openapi.json`.
 - [x] **T1.4 — Expo + Unistyles v3 Mobile Skeleton, API Client & GitHub Actions CI** *(Depends on: T1.3)*
-  - **Scope:** `pnpm-workspace.yaml`, `packages/api-client` (`openapi-typescript` codegen + typed client), `apps/mobile` (Expo + Expo Router + Unistyles v3 `*.styles.ts` + single-variable `ACTIVE_BRAND_PRESET` light/dark theme + `i18next` `es-419`/`en-US` + Jest tests), `.github/workflows/ci.yml`.
+  - **Scope:** `pnpm-workspace.yaml`, `packages/api-client` (`openapi-typescript` codegen + typed client + tests), `apps/mobile` (Expo + Unistyles v3 `*.styles.ts` + single-variable `ACTIVE_BRAND_PRESET` light/dark theme + `i18next` `es-419`/`en-US` + Jest tests), `.github/workflows/ci.yml`.
   - **Done when:** `pnpm typecheck`, `pnpm lint`, `pnpm test`, and OpenAPI codegen all pass locally and in GitHub Actions CI.
 - [ ] **🛑 HUMAN CHECKPOINT 1:** Open Checkpoint 1 PR, confirm CI passes, pause for human review & merge.
 
@@ -44,8 +44,8 @@
 ## Phase 3 — Onboarding, Interactive Map & Signature Mobile UI
 **Branch:** `feat/phase-3-mobile-core` | **Checkpoint PR:** `#3`
 
-- [ ] **T3.1 — Unistyles Design System & Motion Primitives** *(Depends on: Checkpoint 2)*
-  - Tactile buttons, frosted glass cards/sheets (`expo-blur`), animated filter chips, bottom sheet shell, skeleton shimmers, haptics helper, Light/Dark + single-variable brand palette showcase.
+- [ ] **T3.1 — Expo Router Navigation, Unistyles Design System & Motion Primitives** *(Depends on: Checkpoint 2)*
+  - Wire Expo Router (`app/_layout.tsx`, tabs/modals), tactile buttons, frosted glass cards/sheets (`expo-blur`), animated filter chips, bottom sheet shell, skeleton shimmers, haptics helper, Light/Dark + single-variable brand palette showcase.
 - [ ] **T3.2 — Animated First-Launch Onboarding, Permissions & Clerk Auth** *(Depends on: T3.1)*
   - Multi-step animated onboarding slides -> contextual Location + iOS ATT permission step -> Clerk Login/Sign Up (Google, Apple, Email) -> persisted onboarding flag.
 - [ ] **T3.3 — City-Aware Map, Airbnb Photo Pins & Smooth Clustering** *(Depends on: T3.2)*

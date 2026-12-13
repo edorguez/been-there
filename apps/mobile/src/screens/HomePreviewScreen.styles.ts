@@ -1,13 +1,17 @@
 import { StyleSheet } from "react-native-unistyles";
 
 export const styles = StyleSheet.create((theme, rt) => ({
-  screen: {
+  scroll: {
     flex: 1,
     backgroundColor: theme.colors.background.canvas,
+  },
+  screen: {
+    flexGrow: 1,
     paddingTop: rt.insets.top + theme.spacing.lg,
-    paddingBottom: rt.insets.bottom + theme.spacing.lg,
+    paddingBottom: rt.insets.bottom + theme.spacing.xl,
     paddingHorizontal: theme.spacing.lg,
     justifyContent: "space-between",
+    gap: theme.spacing.xl,
   },
   header: {
     gap: theme.spacing.sm,

@@ -11,7 +11,7 @@ description: >-
 ## Styling & Single-Variable Brand Theme
 - **NO TailwindCSS, NO `.scss` files.** Use **`react-native-unistyles` v3** exclusively.
 - Every component separates its styles into a colocated **`ComponentName.styles.ts`** file using `StyleSheet.create((theme, rt) => ({ ... }))`.
-- **Single-Variable Brand Palette:** Never hardcode brand accent hex colors in components or `*.styles.ts`. Always consume semantic tokens (`theme.colors.brand.*`, `theme.colors.surface.*`, `theme.colors.text.*`) derived from `ACTIVE_BRAND_PRESET` in `src/theme/brandPalette.ts`.
+- **Single-Variable Brand Palette:** Never hardcode brand accent hex colors in components or `*.styles.ts`. Always consume semantic tokens (`theme.colors.brand.*`, `theme.colors.background.*`, `theme.colors.text.*`) derived from `ACTIVE_BRAND_PRESET` in `src/theme/brandPalette.ts`.
 - Support **Light and Dark modes** seamlessly from Day 1.
 
 ## Anti-Generic "Designer" UI & Motion Standards

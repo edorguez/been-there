@@ -81,7 +81,23 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        /** @description Per-dependency connectivity status */
+                        dependencies: {
+                            [key: string]: string;
+                        };
+                        /** @description Overall API status: ok or degraded */
+                        status: string;
+                        /**
+                         * Format: date-time
+                         * @description UTC timestamp of the health check
+                         */
+                        timestamp: string;
+                        /** @description Semantic version of the API */
+                        version: string;
+                    };
+                };
             };
         };
     };

@@ -3,7 +3,7 @@
 FROM golang:1.26-alpine AS builder
 WORKDIR /src
 
-RUN apk add --no-cache ca-certificates git
+RUN apk add --no-cache ca-certificates
 
 COPY go.mod go.sum ./
 RUN go mod download

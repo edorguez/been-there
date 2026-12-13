@@ -14,7 +14,7 @@ type PresignedPutResult struct {
 	ExpiresAt time.Time         `json:"expires_at"`
 }
 
-// ObjectStore abstracts S3-compatible object storage (MinIO locally, Cloudflare R2 in production).
+// ObjectStore abstracts S3-compatible object storage (RustFS locally, Cloudflare R2 in production).
 type ObjectStore interface {
 	PresignPut(ctx context.Context, key, contentType string, ttl time.Duration) (PresignedPutResult, error)
 	DeleteObject(ctx context.Context, key string) error

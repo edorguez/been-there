@@ -40,11 +40,18 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("invalid S3_USE_PATH_STYLE: %w", err)
 	}
 
+	origins := splitCSV(envString("CORS_ALLOWED_ORIGINS", "http://localhost:8081,http://localhost:3000"))
+	for _, origin := range origins {
+		if origin == "*" {
+			return Config{}, fmt.Errorf("invalid CORS_ALLOWED_ORIGINS: wildcard '*' is not allowed when credentials are enabled")
+		}
+	}
+
 	cfg := Config{
 		AppEnv:             envString("APP_ENV", "development"),
 		Port:               port,
 		LogLevel:           strings.ToLower(envString("LOG_LEVEL", "info")),
-		CORSAllowedOrigins: splitCSV(envString("CORS_ALLOWED_ORIGINS", "http://localhost:8081,http://localhost:3000")),
+		CORSAllowedOrigins: origins,
 		DatabaseURL:        envString("DATABASE_URL", ""),
 		RedisURL:           envString("REDIS_URL", ""),
 		S3Endpoint:         envString("S3_ENDPOINT", ""),

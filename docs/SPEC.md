@@ -52,7 +52,7 @@ Every place supports rich multi-dimensional filtering (solving *"a nightclub tha
   - `price_tier` (`1`–`4`, displayed as `$`–`$$$$`) & `avg_price_per_person` (numeric, currency default `USD`)
   - `verdict` (`must_return` | `solid` | `skip` | `null`), `notes`, `visit_count`, `last_visited_at`
 - **Nice-to-Have Fields (Schema-ready in Phase 2, UX in Phases 3–4):**
-  - `photos[]` — auto-imported from Google Maps if user doesn't upload + optional direct user photo upload (MinIO locally / Cloudflare R2 in production)
+  - `photos[]` — auto-imported from Google Maps if user doesn't upload + optional direct user photo upload (RustFS S3 locally / Cloudflare R2 in production)
   - `opening_hours` (`JSONB`, powering live *"Open Now"* / *"Closes soon"* badges)
   - `menu_url` & `menu_photos[]`
   - `external_links` (`JSONB`: `google_maps_url`, `instagram_handle`, `whatsapp`, `phone`, `website`)
@@ -99,7 +99,7 @@ Every place supports rich multi-dimensional filtering (solving *"a nightclub tha
 - `backend/` — Go Modular Monolith (Clean/Hexagonal + lightweight DDD):
   - `cmd/api/` — HTTP server (`chi` + `Huma v2` OpenAPI 3.1).
   - `cmd/openapi/` — Exports deterministic OpenAPI 3.1 schema to `packages/api-client/openapi.json`.
-  - `internal/platform/` — Config, PostgreSQL (`pgxpool`), Redis, S3 storage (MinIO/R2), Clerk JWT verifier, River worker, structured `slog` logging.
+  - `internal/platform/` — Config, PostgreSQL (`pgxpool`), Redis, S3 storage (RustFS/R2), Clerk JWT verifier, River worker, structured `slog` logging.
   - `internal/modules/` — Domain-isolated vertical modules (`health`, `users`, `places`, `tags`, `lists`, `media`, `enrichment`).
   - `migrations/` — SQL migrations managed by `goose`.
   - `sqlc.yaml` — Type-safe SQL codegen via `sqlc` (zero ORM).
@@ -111,6 +111,6 @@ Every place supports rich multi-dimensional filtering (solving *"a nightclub tha
   - `api` (Go modular monolith binary + embedded River background worker)
   - `postgres` (`postgis/postgis:17-3.5-alpine` with daily automated `pg_dump` backups to Cloudflare R2)
   - `redis` (`redis:7-alpine` for caching & rate limiting)
-- **Object Storage:** **Cloudflare R2** (10GB free, $0 egress) in production; **MinIO** in local Docker Compose.
+- **Object Storage:** **Cloudflare R2** (10GB free, $0 egress) in production; **RustFS** (Apache 2.0 S3-compatible) in local Docker Compose.
 - **Auth:** **Clerk** free tier (up to 10,000 MAU).
 - **CI/CD:** **GitHub Actions** (free for public MIT repos).

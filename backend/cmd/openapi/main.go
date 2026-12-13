@@ -15,6 +15,8 @@ func main() {
 	outPath := flag.String("out", "../packages/api-client/openapi.json", "Path to write OpenAPI 3.1 JSON spec")
 	flag.Parse()
 
+	cleanOut := filepath.Clean(*outPath)
+
 	_, api := httpserver.New(httpserver.Dependencies{})
 	raw, err := api.OpenAPI().MarshalJSON()
 	if err != nil {
@@ -29,14 +31,16 @@ func main() {
 	}
 	pretty.WriteByte('\n')
 
-	if err := os.MkdirAll(filepath.Dir(*outPath), 0o750); err != nil {
+	//nolint:gosec // G703: developer CLI flag specifying OpenAPI export destination.
+	if err := os.MkdirAll(filepath.Dir(cleanOut), 0o750); err != nil {
 		fmt.Fprintf(os.Stderr, "create output dir: %v\n", err)
 		os.Exit(1)
 	}
-	if err := os.WriteFile(*outPath, pretty.Bytes(), 0o600); err != nil {
+	//nolint:gosec // G703: developer CLI flag specifying OpenAPI export destination.
+	if err := os.WriteFile(cleanOut, pretty.Bytes(), 0o600); err != nil {
 		fmt.Fprintf(os.Stderr, "write openapi file: %v\n", err)
 		os.Exit(1)
 	}
 
-	fmt.Printf("OpenAPI 3.1 spec written to %s\n", *outPath)
+	fmt.Printf("OpenAPI 3.1 spec written to %s\n", cleanOut)
 }

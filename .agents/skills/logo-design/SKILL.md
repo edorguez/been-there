@@ -18,9 +18,9 @@ Inspired by `kaankiziltug/logo-design-skill`, create crisp, timeless geometric m
 ## Required Deliverables (`apps/mobile/assets/`)
 1. `logo-master.svg` — Clean vector source on a 1024×1024 grid with explicit safe-zone padding (≥18% margin for Android Adaptive Icon circular/squircle masking).
 2. `icon.png` (1024×1024, no alpha transparency for iOS App Store).
-3. `adaptive-icon.png` (1024×1024 foreground transparent PNG for Android) + matching background color in `app.config.ts`.
+3. `android-icon-foreground.png` & `android-icon-background.png` (1024×1024 transparent PNGs for Android Adaptive Icon) configured in `app.json` (or `app.config.ts`).
 4. `splash-icon.png` & `favicon.png` (for future web app).
 
 ## Verification
 - Inspect rendered PNGs visually at 1024px, 128px, and 32px sizes on both light and dark backgrounds.
-- Confirm `app.config.ts` references all generated assets cleanly.
+- Confirm `app.json` (or `app.config.ts`) references all generated assets cleanly.

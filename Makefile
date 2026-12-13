@@ -15,13 +15,13 @@ backend-run:
 	cd backend && go run ./cmd/api
 
 backend-test:
-	cd backend && go test -race -v ./...
+	cd backend && go vet ./... && go test -race -v ./...
 
 backend-lint:
-	cd backend && golangci-lint run
+	cd backend && go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 run
 
 sqlc:
-	cd backend && sqlc generate && sqlc verify
+	cd backend && sqlc generate && sqlc vet
 
 openapi:
 	cd backend && go run ./cmd/openapi --out ../packages/api-client/openapi.json
@@ -36,6 +36,7 @@ mobile-lint:
 	pnpm --filter mobile lint
 
 mobile-test:
+	pnpm --filter @been-there/api-client test
 	pnpm --filter mobile test
 
 ## Full Verification Gate

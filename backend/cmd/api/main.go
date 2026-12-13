@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -18,10 +19,16 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		slog.Error("server exited with error", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
 	cfg, err := config.Load()
 	if err != nil {
-		slog.Error("failed to load configuration", "error", err)
-		os.Exit(1)
+		return fmt.Errorf("load configuration: %w", err)
 	}
 
 	logger := newLogger(cfg.LogLevel)
@@ -34,8 +41,7 @@ func main() {
 	if cfg.DatabaseURL != "" {
 		pool, err := db.NewPool(ctx, cfg.DatabaseURL)
 		if err != nil {
-			logger.Error("failed to connect to postgres", "error", err)
-			os.Exit(1)
+			return fmt.Errorf("connect to postgres: %w", err)
 		}
 		defer pool.Close()
 		pgPinger = pool
@@ -46,8 +52,7 @@ func main() {
 	if cfg.RedisURL != "" {
 		redisClient, err := redis.NewClient(ctx, cfg.RedisURL)
 		if err != nil {
-			logger.Error("failed to connect to redis", "error", err)
-			os.Exit(1)
+			return fmt.Errorf("connect to redis: %w", err)
 		}
 		defer func() {
 			if closeErr := redisClient.Close(); closeErr != nil {
@@ -61,6 +66,7 @@ func main() {
 	handler, _ := httpserver.New(httpserver.Dependencies{
 		AllowedOrigins: cfg.CORSAllowedOrigins,
 		HealthService:  health.NewService(httpserver.APIVersion, pgPinger, redisPinger),
+		Logger:         logger,
 	})
 
 	srv := &http.Server{
@@ -84,17 +90,17 @@ func main() {
 	case <-ctx.Done():
 		logger.Info("shutdown signal received")
 	case serveErr := <-errCh:
-		logger.Error("server error", "error", serveErr)
-		os.Exit(1)
+		return fmt.Errorf("http server error: %w", serveErr)
 	}
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if err := srv.Shutdown(shutdownCtx); err != nil {
-		logger.Error("graceful shutdown failed", "error", err)
-		os.Exit(1)
+		return fmt.Errorf("graceful shutdown failed: %w", err)
 	}
+
 	logger.Info("server stopped cleanly")
+	return nil
 }
 
 func newLogger(level string) *slog.Logger {

@@ -14,6 +14,13 @@
     "lightMode": "Claro",
     "darkMode": "Oscuro",
     "statusBeenThere": "Ya Fui",
-    "statusWantToGo": "Quiero Ir"
+    "statusWantToGo": "Quiero Ir",
+    "presets": {
+      "terracotta": "Terracota",
+      "amber": "Ámbar",
+      "violet": "Violeta",
+      "emerald": "Esmeralda",
+      "cobalt": "Cobalto"
+    }
   }
 }

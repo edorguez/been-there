@@ -27,7 +27,7 @@ been-there/
 │   └── TASKS.md         # Ordered 5-phase Spec-Driven Development (SDD) task backlog
 ├── .agents/
 │   └── skills/          # Antigravity SDD, Go, RN/Unistyles, QA, Logo, Screenshots & Deploy skills
-├── docker-compose.yml   # Local PostgreSQL 17 + PostGIS, Redis & MinIO
+├── docker-compose.yml   # Local PostgreSQL 17 + PostGIS, Redis & RustFS (S3)
 └── Makefile             # Unified dev, test, lint & codegen commands
 ```
 
@@ -37,7 +37,7 @@ been-there/
 # 1. Copy environment variables
 cp .env.example .env
 
-# 2. Start local Postgres+PostGIS, Redis & MinIO
+# 2. Start local Postgres+PostGIS, Redis & RustFS (S3)
 make up
 
 # 3. Run backend tests & API

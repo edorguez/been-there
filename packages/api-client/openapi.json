@@ -67,6 +67,42 @@
             "description": "Service is healthy"
           },
           "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "dependencies": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "Per-dependency connectivity status",
+                      "type": "object"
+                    },
+                    "status": {
+                      "description": "Overall API status: ok or degraded",
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "description": "UTC timestamp of the health check",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "version": {
+                      "description": "Semantic version of the API",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "version",
+                    "timestamp",
+                    "dependencies"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
             "description": "One or more dependencies are unavailable"
           }
         },

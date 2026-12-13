@@ -91,13 +91,25 @@ function relativeLuminance(hex: string): number {
   const { r, g, b } = parseHex(hex);
   const toLinear = (c: number) => {
     const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
   };
   return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 }
 
+function contrastRatio(hexA: string, hexB: string): number {
+  const lumA = relativeLuminance(hexA);
+  const lumB = relativeLuminance(hexB);
+  const lighter = Math.max(lumA, lumB);
+  const darker = Math.min(lumA, lumB);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 function readableOnColor(bgHex: string): string {
-  return relativeLuminance(bgHex) > 0.45 ? "#171412" : "#FFFDFB";
+  const darkInk = "#171412";
+  const lightInk = "#FFFDFB";
+  return contrastRatio(bgHex, darkInk) >= contrastRatio(bgHex, lightInk)
+    ? darkInk
+    : lightInk;
 }
 
 /**

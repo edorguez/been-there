@@ -1,4 +1,9 @@
-import i18n, { setAppLanguage, resources } from "../index";
+import * as Localization from "expo-localization";
+import i18n, {
+  detectInitialLanguage,
+  resources,
+  setAppLanguage,
+} from "../index";
 
 function flattenKeys(obj: Record<string, unknown>, prefix = ""): string[] {
   return Object.entries(obj).flatMap(([key, value]) => {
@@ -11,6 +16,10 @@ function flattenKeys(obj: Record<string, unknown>, prefix = ""): string[] {
 }
 
 describe("i18n configuration (en-US & es-419)", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it("maintains 100% translation key parity between en-US and es-419", () => {
     const enKeys = flattenKeys(resources["en-US"].translation).sort();
     const esKeys = flattenKeys(resources["es-419"].translation).sort();
@@ -18,13 +27,32 @@ describe("i18n configuration (en-US & es-419)", () => {
     expect(enKeys.length).toBeGreaterThan(0);
   });
 
+  it("detects Spanish LATAM for Spanish device locales and falls back to en-US", () => {
+    jest
+      .spyOn(Localization, "getLocales")
+      .mockReturnValueOnce([{ languageCode: "es" } as Localization.Locale]);
+    expect(detectInitialLanguage()).toBe("es-419");
+
+    jest
+      .spyOn(Localization, "getLocales")
+      .mockReturnValueOnce([{ languageCode: "fr" } as Localization.Locale]);
+    expect(detectInitialLanguage()).toBe("en-US");
+
+    jest
+      .spyOn(Localization, "getLocales")
+      .mockReturnValueOnce([] as unknown as ReturnType<typeof Localization.getLocales>);
+    expect(detectInitialLanguage()).toBe("en-US");
+  });
+
   it("switches languages cleanly at runtime", async () => {
     await setAppLanguage("es-419");
     expect(i18n.language).toBe("es-419");
     expect(i18n.t("preview.statusBeenThere")).toBe("Ya Fui");
+    expect(i18n.t("preview.presets.terracotta")).toBe("Terracota");
 
     await setAppLanguage("en-US");
     expect(i18n.language).toBe("en-US");
     expect(i18n.t("preview.statusBeenThere")).toBe("Been There");
+    expect(i18n.t("preview.presets.terracotta")).toBe("Terracotta");
   });
 });

@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -57,9 +60,9 @@ jobs:
           go test -race -v ./...
 
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@v7
+        uses: golangci/golangci-lint-action@v9
         with:
-          version: latest
+          version: v2.x
           working-directory: backend
 
       - name: Verify OpenAPI 3.1 spec has no drift
@@ -87,11 +90,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Generate and verify API client types
+      - name: Generate, typecheck & test API client
         run: |
           pnpm --filter @been-there/api-client generate
           git diff --exit-code packages/api-client/src/schema.d.ts
           pnpm --filter @been-there/api-client typecheck
+          pnpm --filter @been-there/api-client test
 
       - name: Mobile Typecheck, Lint & Unit Tests
         run: |
@@ -100,7 +104,7 @@ jobs:
           pnpm --filter mobile test
 
   infra:
-    name: Docker Compose Validation
+    name: Infra (Docker Compose & Backend Image)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -108,3 +112,6 @@ jobs:
 
       - name: Validate docker-compose.yml
         run: docker compose config -q
+
+      - name: Verify Backend Docker image builds cleanly
+        run: docker build --no-cache ./backend

@@ -1,7 +1,9 @@
 package httpserver
 
 import (
+	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humachi"
@@ -21,14 +23,17 @@ const (
 type Dependencies struct {
 	AllowedOrigins []string
 	HealthService  *health.Service
+	Logger         *slog.Logger
 }
 
 // New constructs the chi HTTP handler and its underlying Huma v2 OpenAPI instance.
 func New(deps Dependencies) (http.Handler, huma.API) {
 	router := chi.NewMux()
 	router.Use(middleware.RequestID)
-	router.Use(middleware.RealIP)
 	router.Use(middleware.Recoverer)
+	if deps.Logger != nil {
+		router.Use(requestLogger(deps.Logger))
+	}
 
 	allowedOrigins := deps.AllowedOrigins
 	if len(allowedOrigins) == 0 {
@@ -54,4 +59,21 @@ func New(deps Dependencies) (http.Handler, huma.API) {
 	health.RegisterRoutes(api, healthSvc)
 
 	return router, api
+}
+
+func requestLogger(logger *slog.Logger) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			start := time.Now()
+			ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
+			next.ServeHTTP(ww, r)
+			logger.Info("http request",
+				"method", r.Method,
+				"path", r.URL.Path,
+				"status", ww.Status(),
+				"duration_ms", time.Since(start).Milliseconds(),
+				"request_id", middleware.GetReqID(r.Context()),
+			)
+		})
+	}
 }

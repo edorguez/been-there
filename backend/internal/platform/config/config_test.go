@@ -11,6 +11,7 @@ func TestLoad_Defaults(t *testing.T) {
 	t.Setenv("API_PORT", "")
 	t.Setenv("LOG_LEVEL", "")
 	t.Setenv("CORS_ALLOWED_ORIGINS", "")
+	t.Setenv("S3_USE_PATH_STYLE", "")
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -45,6 +46,22 @@ func TestLoad_InvalidPort(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestLoad_InvalidBoolAndWildcardCORS(t *testing.T) {
+	t.Run("invalid S3_USE_PATH_STYLE", func(t *testing.T) {
+		t.Setenv("S3_USE_PATH_STYLE", "not-a-bool")
+		if _, err := config.Load(); err == nil {
+			t.Fatal("expected error for invalid S3_USE_PATH_STYLE")
+		}
+	})
+
+	t.Run("rejects wildcard CORS origin", func(t *testing.T) {
+		t.Setenv("CORS_ALLOWED_ORIGINS", "https://beenthere.app, *")
+		if _, err := config.Load(); err == nil {
+			t.Fatal("expected error when CORS_ALLOWED_ORIGINS contains '*'")
+		}
+	})
 }
 
 func TestLoad_ProductionRequiresSecrets(t *testing.T) {

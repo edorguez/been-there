@@ -2,15 +2,16 @@ package health
 
 import (
 	"context"
+	"sync"
 	"time"
 )
 
 // Status values returned by the health service.
 const (
-	StatusOK         = "ok"
-	StatusDegraded   = "degraded"
-	StatusDown       = "down"
-	StatusDisabled   = "not_configured"
+	StatusOK       = "ok"
+	StatusDegraded = "degraded"
+	StatusDown     = "down"
+	StatusDisabled = "not_configured"
 )
 
 // DependencyPinger verifies liveness of an infrastructure dependency (e.g. Postgres, Redis).
@@ -47,14 +48,31 @@ func NewService(version string, postgres, redis DependencyPinger) *Service {
 	}
 }
 
-// Check pings all configured dependencies within a bounded timeout.
+// Check pings all configured dependencies concurrently within a bounded timeout.
 func (s *Service) Check(ctx context.Context) Report {
 	checkCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
 
+	var (
+		pgStatus    string
+		redisStatus string
+		wg          sync.WaitGroup
+	)
+
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		pgStatus = checkDep(checkCtx, s.postgres)
+	}()
+	go func() {
+		defer wg.Done()
+		redisStatus = checkDep(checkCtx, s.redis)
+	}()
+	wg.Wait()
+
 	deps := map[string]string{
-		"postgres": checkDep(checkCtx, s.postgres),
-		"redis":    checkDep(checkCtx, s.redis),
+		"postgres": pgStatus,
+		"redis":    redisStatus,
 	}
 
 	overall := StatusOK

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Pressable, Text, View } from "react-native";
-import { UnistylesRuntime } from "react-native-unistyles";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { UnistylesRuntime, useUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 
 import { setAppLanguage, type SupportedLanguage } from "../i18n";
@@ -16,16 +16,14 @@ const PRESET_NAMES = Object.keys(BRAND_PRESETS) as BrandPresetName[];
 
 export function HomePreviewScreen() {
   const { t, i18n } = useTranslation();
+  const { rt } = useUnistyles();
   const [activePreset, setActivePreset] =
     useState<BrandPresetName>(ACTIVE_BRAND_PRESET);
-  const [mode, setMode] = useState<"light" | "dark">(
-    UnistylesRuntime.themeName === "dark" ? "dark" : "light"
-  );
 
+  const mode = rt.themeName === "dark" ? "dark" : "light";
   const currentLang = (i18n.language as SupportedLanguage) || "en-US";
 
   const handleModeChange = (nextMode: "light" | "dark") => {
-    setMode(nextMode);
     UnistylesRuntime.setAdaptiveThemes(false);
     UnistylesRuntime.setTheme(nextMode);
   };
@@ -42,7 +40,11 @@ export function HomePreviewScreen() {
   };
 
   return (
-    <View style={styles.screen}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.screen}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.header}>
         <View style={styles.badgeRow}>
           <View style={styles.badge}>
@@ -77,6 +79,8 @@ export function HomePreviewScreen() {
           {(["light", "dark"] as const).map((item) => (
             <Pressable
               key={item}
+              accessibilityRole="button"
+              accessibilityState={{ selected: mode === item }}
               onPress={() => handleModeChange(item)}
               style={[styles.chip, mode === item && styles.chipActive]}
             >
@@ -96,6 +100,8 @@ export function HomePreviewScreen() {
           {(["es-419", "en-US"] as const).map((lang) => (
             <Pressable
               key={lang}
+              accessibilityRole="button"
+              accessibilityState={{ selected: currentLang === lang }}
               onPress={() => handleLanguageChange(lang)}
               style={[styles.chip, currentLang === lang && styles.chipActive]}
             >
@@ -116,6 +122,8 @@ export function HomePreviewScreen() {
           {PRESET_NAMES.map((preset) => (
             <Pressable
               key={preset}
+              accessibilityRole="button"
+              accessibilityState={{ selected: activePreset === preset }}
               onPress={() => handlePresetChange(preset)}
               style={[
                 styles.chip,
@@ -128,12 +136,12 @@ export function HomePreviewScreen() {
                   activePreset === preset && styles.chipTextActive,
                 ]}
               >
-                {preset}
+                {t(`preview.presets.${preset}`)}
               </Text>
             </Pressable>
           ))}
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 }

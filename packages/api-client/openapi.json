@@ -1,0 +1,80 @@
+{
+  "components": {
+    "schemas": {
+      "Report": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/Report.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "dependencies": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-dependency connectivity status",
+            "type": "object"
+          },
+          "status": {
+            "description": "Overall API status: ok or degraded",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "UTC timestamp of the health check",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Semantic version of the API",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "timestamp",
+          "dependencies"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Personal city-discovery API for been-there (Mobile \u0026 Web).",
+    "title": "been-there API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "description": "Returns overall liveness along with PostgreSQL and Redis connectivity status.",
+        "operationId": "get-health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": "Service is healthy"
+          },
+          "503": {
+            "description": "One or more dependencies are unavailable"
+          }
+        },
+        "summary": "Check API and dependency health",
+        "tags": [
+          "Health"
+        ]
+      }
+    }
+  }
+}

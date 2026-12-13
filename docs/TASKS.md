@@ -14,7 +14,7 @@
 - [x] **T1.2 — Local Infrastructure (`docker-compose.yml`, `.env.example`, `Makefile`)** *(Depends on: T1.1)*
   - **Scope:** PostgreSQL 17 + PostGIS 3.5 + `pg_trgm` init SQL, Redis 7, MinIO + bucket initializer, `.env.example`, unified `Makefile`.
   - **Done when:** `docker compose up -d` brings all services healthy, PostGIS & `pg_trgm` are active, and `been-there-media` bucket exists in MinIO.
-- [ ] **T1.3 — Go Modular Monolith Skeleton & OpenAPI 3.1 Export** *(Depends on: T1.2)*
+- [x] **T1.3 — Go Modular Monolith Skeleton & OpenAPI 3.1 Export** *(Depends on: T1.2)*
   - **Scope:** `backend/AGENTS.md`, `go.mod`, `internal/platform/{config,db,redis,storage,http}`, `internal/modules/health`, `cmd/api`, `cmd/openapi`, `sqlc.yaml`, `.golangci.yml`, `Dockerfile`, unit & HTTP tests.
   - **Done when:** `go test -race ./...` passes, `golangci-lint run` is clean, `/v1/health` responds with DB/Redis checks, and `cmd/openapi` outputs deterministic `packages/api-client/openapi.json`.
 - [ ] **T1.4 — Expo + Unistyles v3 Mobile Skeleton, API Client & GitHub Actions CI** *(Depends on: T1.3)*

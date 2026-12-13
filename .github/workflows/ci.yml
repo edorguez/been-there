@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Go · Race · Lint · OpenAPI)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5-alpine
+        env:
+          POSTGRES_USER: beenthere
+          POSTGRES_PASSWORD: beenthere_ci
+          POSTGRES_DB: beenthere_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U beenthere -d beenthere_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - name: Run Go vet & tests with race detector
+        working-directory: backend
+        env:
+          DATABASE_URL: postgres://beenthere:beenthere_ci@localhost:5432/beenthere_test?sslmode=disable
+          REDIS_URL: redis://localhost:6379/0
+        run: |
+          go vet ./...
+          go test -race -v ./...
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v7
+        with:
+          version: latest
+          working-directory: backend
+
+      - name: Verify OpenAPI 3.1 spec has no drift
+        working-directory: backend
+        run: |
+          go run ./cmd/openapi --out ../packages/api-client/openapi.json
+          git diff --exit-code ../packages/api-client/openapi.json
+
+  mobile-and-packages:
+    name: Mobile & API Client (Typecheck · Lint · Test)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate and verify API client types
+        run: |
+          pnpm --filter @been-there/api-client generate
+          git diff --exit-code packages/api-client/src/schema.d.ts
+          pnpm --filter @been-there/api-client typecheck
+
+      - name: Mobile Typecheck, Lint & Unit Tests
+        run: |
+          pnpm --filter mobile typecheck
+          pnpm --filter mobile lint
+          pnpm --filter mobile test
+
+  infra:
+    name: Docker Compose Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: docker compose config -q

@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "been-there",
+    "slug": "been-there",
+    "scheme": "beenthere",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.beenthere.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "been-there uses your location to center the map on your current city and help you save spots nearby."
+      }
+    },
+    "android": {
+      "package": "com.beenthere.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#D95D39",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-localization"
+    ]
+  }
+}

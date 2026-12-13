@@ -17,7 +17,7 @@
 - [x] **T1.3 — Go Modular Monolith Skeleton & OpenAPI 3.1 Export** *(Depends on: T1.2)*
   - **Scope:** `backend/AGENTS.md`, `go.mod`, `internal/platform/{config,db,redis,storage,http}`, `internal/modules/health`, `cmd/api`, `cmd/openapi`, `sqlc.yaml`, `.golangci.yml`, `Dockerfile`, unit & HTTP tests.
   - **Done when:** `go test -race ./...` passes, `golangci-lint run` is clean, `/v1/health` responds with DB/Redis checks, and `cmd/openapi` outputs deterministic `packages/api-client/openapi.json`.
-- [ ] **T1.4 — Expo + Unistyles v3 Mobile Skeleton, API Client & GitHub Actions CI** *(Depends on: T1.3)*
+- [x] **T1.4 — Expo + Unistyles v3 Mobile Skeleton, API Client & GitHub Actions CI** *(Depends on: T1.3)*
   - **Scope:** `pnpm-workspace.yaml`, `packages/api-client` (`openapi-typescript` codegen + typed client), `apps/mobile` (Expo + Expo Router + Unistyles v3 `*.styles.ts` + single-variable `ACTIVE_BRAND_PRESET` light/dark theme + `i18next` `es-419`/`en-US` + Jest tests), `.github/workflows/ci.yml`.
   - **Done when:** `pnpm typecheck`, `pnpm lint`, `pnpm test`, and OpenAPI codegen all pass locally and in GitHub Actions CI.
 - [ ] **🛑 HUMAN CHECKPOINT 1:** Open Checkpoint 1 PR, confirm CI passes, pause for human review & merge.

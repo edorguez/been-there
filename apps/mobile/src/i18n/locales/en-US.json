@@ -1,0 +1,19 @@
+{
+  "app": {
+    "name": "been-there",
+    "tagline": "Your personal city radar — never forget a spot you love."
+  },
+  "preview": {
+    "badge": "Phase 1 Foundation",
+    "cityLabel": "Caracas, VE",
+    "cardTitle": "Warm Editorial + Apple Glass",
+    "cardBody": "Switch between Light/Dark mode, toggle English & Español LATAM, or swap the entire brand palette from a single token.",
+    "themeSection": "Appearance",
+    "languageSection": "Language",
+    "paletteSection": "Brand Accent (1-variable theme)",
+    "lightMode": "Light",
+    "darkMode": "Dark",
+    "statusBeenThere": "Been There",
+    "statusWantToGo": "Want to Go"
+  }
+}

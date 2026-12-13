@@ -1,0 +1,19 @@
+{
+  "app": {
+    "name": "been-there",
+    "tagline": "Tu radar personal de la ciudad — nunca olvides un lugar que te encantó."
+  },
+  "preview": {
+    "badge": "Fase 1 · Base",
+    "cityLabel": "Caracas, VE",
+    "cardTitle": "Editorial Cálido + Apple Glass",
+    "cardBody": "Cambia entre modo Claro/Oscuro, alterna Inglés y Español LATAM, o cambia la paleta completa de la app desde una sola variable.",
+    "themeSection": "Apariencia",
+    "languageSection": "Idioma",
+    "paletteSection": "Acento de marca (tema en 1 variable)",
+    "lightMode": "Claro",
+    "darkMode": "Oscuro",
+    "statusBeenThere": "Ya Fui",
+    "statusWantToGo": "Quiero Ir"
+  }
+}

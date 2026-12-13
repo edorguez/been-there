@@ -1,0 +1,45 @@
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p8
+*.p12
+*.mobileprovision
+*.jks
+*.keystore
+
+# Node / pnpm / Expo
+node_modules/
+.pnpm-store/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+apps/mobile/ios/
+apps/mobile/android/
+
+# Go
+backend/bin/
+backend/tmp/
+coverage.out
+*.test
+
+# Logs & Cache
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.turbo/
+.cache/

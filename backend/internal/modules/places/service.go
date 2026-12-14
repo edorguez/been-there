@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/edorguez/been-there/backend/internal/platform/db/sqlcdb"
+	"github.com/edorguez/been-there/backend/internal/platform/storage"
 )
 
 // QueryCache abstracts optional Redis query caching for place search results.
@@ -19,10 +20,11 @@ type QueryCache interface {
 	InvalidateUser(ctx context.Context, userID uuid.UUID)
 }
 
-// Service manages personal places CRUD, taxonomy tags, and spatial search.
+// Service manages personal places CRUD, taxonomy tags, photos, and spatial search.
 type Service struct {
 	repo  Repository
 	cache QueryCache
+	store storage.ObjectStore
 	now   func() time.Time
 }
 
@@ -37,6 +39,12 @@ func NewService(repo Repository, cache ...QueryCache) *Service {
 		cache: qc,
 		now:   func() time.Time { return time.Now().UTC() },
 	}
+}
+
+// WithObjectStore attaches an S3 ObjectStore for photo public URL resolution and cleanup.
+func (s *Service) WithObjectStore(store storage.ObjectStore) *Service {
+	s.store = store
+	return s
 }
 
 // CreatePlace validates input and creates a personal place owned by userID.

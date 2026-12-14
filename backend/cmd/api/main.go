@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/edorguez/been-there/backend/internal/modules/health"
+	"github.com/edorguez/been-there/backend/internal/modules/lists"
+	"github.com/edorguez/been-there/backend/internal/modules/media"
 	"github.com/edorguez/been-there/backend/internal/modules/places"
 	"github.com/edorguez/been-there/backend/internal/modules/tags"
 	"github.com/edorguez/been-there/backend/internal/modules/users"
@@ -21,6 +23,7 @@ import (
 	"github.com/edorguez/been-there/backend/internal/platform/db/sqlcdb"
 	"github.com/edorguez/been-there/backend/internal/platform/httpserver"
 	"github.com/edorguez/been-there/backend/internal/platform/redis"
+	"github.com/edorguez/been-there/backend/internal/platform/storage"
 )
 
 func main() {
@@ -62,10 +65,33 @@ func run() error {
 	}
 
 	var (
+		objectStore storage.ObjectStore
+		mediaSvc    *media.Service
+	)
+	if cfg.S3Endpoint != "" && cfg.S3Bucket != "" {
+		s3Store, err := storage.NewS3Store(storage.S3Config{
+			Endpoint:     cfg.S3Endpoint,
+			PublicURL:    cfg.S3PublicURL,
+			Region:       cfg.S3Region,
+			Bucket:       cfg.S3Bucket,
+			AccessKey:    cfg.S3AccessKey,
+			SecretKey:    cfg.S3SecretKey,
+			UsePathStyle: cfg.S3UsePathStyle,
+		})
+		if err != nil {
+			return fmt.Errorf("initialize s3 object store: %w", err)
+		}
+		objectStore = s3Store
+		mediaSvc = media.NewService(objectStore)
+		logger.Info("configured s3 object storage", "bucket", cfg.S3Bucket)
+	}
+
+	var (
 		pgPinger  health.DependencyPinger
 		userSvc   *users.Service
 		tagsSvc   *tags.Service
 		placesSvc *places.Service
+		listsSvc  *lists.Service
 	)
 	if cfg.DatabaseURL != "" {
 		pool, err := db.NewPool(ctx, cfg.DatabaseURL)
@@ -81,7 +107,8 @@ func run() error {
 		queries := sqlcdb.New(pool)
 		userSvc = users.NewService(users.NewPostgresRepository(queries))
 		tagsSvc = tags.NewService(tags.NewPostgresRepository(queries))
-		placesSvc = places.NewService(places.NewPostgresRepository(queries), placesCache)
+		placesSvc = places.NewService(places.NewPostgresRepository(queries), placesCache).WithObjectStore(objectStore)
+		listsSvc = lists.NewService(lists.NewPostgresRepository(queries))
 		logger.Info("connected to postgresql and applied migrations")
 	}
 
@@ -96,6 +123,8 @@ func run() error {
 		UserService:    userSvc,
 		TagsService:    tagsSvc,
 		PlacesService:  placesSvc,
+		ListsService:   listsSvc,
+		MediaService:   mediaSvc,
 		TokenVerifier:  jwtVerifier,
 		Logger:         logger,
 	})

@@ -208,6 +208,8 @@ func RegisterRoutes(api huma.API, svc *Service, authMiddleware func(ctx huma.Con
 		}
 		return &struct{}{}, nil
 	})
+
+	registerPhotoRoutes(api, svc, authMiddleware, sec)
 }
 
 func mapPlaceError(err error) error {

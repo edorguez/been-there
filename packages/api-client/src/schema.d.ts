@@ -24,6 +24,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List personal collections
+         * @description Returns all personal lists/collections owned by the authenticated user along with place counts.
+         */
+        get: operations["list-lists"];
+        put?: never;
+        /**
+         * Create a personal collection
+         * @description Creates a new personal collection (e.g. 'Friday Crew', 'Date Night').
+         */
+        post: operations["create-list"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a personal collection with its places
+         * @description Returns collection metadata and all user-owned places saved inside it.
+         */
+        get: operations["get-list"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a personal collection
+         * @description Deletes a user-owned collection without deleting the places themselves.
+         */
+        delete: operations["delete-list"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a personal collection
+         * @description Partially updates name, description, or emoji of a user-owned collection.
+         */
+        patch: operations["update-list"];
+        trace?: never;
+    };
+    "/v1/lists/{id}/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a place to a collection
+         * @description Idempotently adds a user-owned place to a user-owned collection.
+         */
+        post: operations["add-place-to-list"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lists/{id}/places/{place_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a place from a collection
+         * @description Removes a place from a user-owned collection.
+         */
+        delete: operations["remove-place-from-list"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me": {
         parameters: {
             query?: never;
@@ -46,6 +138,26 @@ export interface paths {
          * @description Updates preferred language (es-419 or en-US), default currency, default city, or display name.
          */
         patch: operations["update-me"];
+        trace?: never;
+    };
+    "/v1/media/presign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate a direct S3 presigned upload URL
+         * @description Issues a short-lived presigned PUT URL (RustFS locally, Cloudflare R2 in production) so mobile/web clients upload photos directly without routing bytes through the API.
+         */
+        post: operations["presign-media-upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/places": {
@@ -100,6 +212,46 @@ export interface paths {
         patch: operations["update-place"];
         trace?: never;
     };
+    "/v1/places/{id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attach a photo or menu image to a place
+         * @description Attaches an uploaded S3 photo (or external Google photo URL) to a user-owned place.
+         */
+        post: operations["add-place-photo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/places/{id}/photos/{photo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a place photo
+         * @description Deletes a photo from a user-owned place and removes its underlying object from S3 storage if owned.
+         */
+        delete: operations["delete-place-photo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/tags": {
         parameters: {
             query?: never;
@@ -152,6 +304,40 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddPhotoInput: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/AddPhotoInput.json
+             */
+            readonly $schema?: string;
+            /** @description Optional caption */
+            caption?: string;
+            /**
+             * @description Photo kind: place (default) or menu
+             * @enum {string}
+             */
+            kind?: "" | "place" | "menu";
+            /** @description Optional S3 object key returned by POST /v1/media/presign */
+            object_key?: string;
+            /**
+             * Format: int32
+             * @description Display order
+             */
+            sort_order?: number;
+            /** @description Public photo URL (auto-resolved from object_key when omitted) */
+            url?: string;
+        };
+        AddPlaceToListRequestBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/AddPlaceToListRequestBody.json
+             */
+            readonly $schema?: string;
+            /** @description Place UUID to add to the collection */
+            place_id: string;
+        };
         CreateCustomTagInput: {
             /**
              * Format: uri
@@ -167,6 +353,20 @@ export interface components {
             label_es?: string;
             /** @description Optional custom slug (auto-generated from label if omitted) */
             slug?: string;
+        };
+        CreateListInput: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CreateListInput.json
+             */
+            readonly $schema?: string;
+            /** @description Optional description */
+            description?: string;
+            /** @description Optional emoji icon (defaults to 📍) */
+            emoji?: string;
+            /** @description Collection name */
+            name: string;
         };
         CreatePlaceInput: {
             /**
@@ -303,6 +503,129 @@ export interface components {
             /** @description WhatsApp contact number or link */
             whatsapp?: string;
         };
+        List: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/List.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: date-time
+             * @description Creation timestamp
+             */
+            created_at: string;
+            /** @description Optional collection description */
+            description: string;
+            /** @description Collection emoji icon */
+            emoji: string;
+            /** @description List UUID */
+            id: string;
+            /** @description Collection name */
+            name: string;
+            /**
+             * Format: int32
+             * @description Number of places in this list
+             */
+            place_count: number;
+            /**
+             * Format: date-time
+             * @description Last update timestamp
+             */
+            updated_at: string;
+            /** @description Owner user UUID */
+            user_id: string;
+        };
+        ListDetail: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ListDetail.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: date-time
+             * @description Creation timestamp
+             */
+            created_at: string;
+            /** @description Optional collection description */
+            description: string;
+            /** @description Collection emoji icon */
+            emoji: string;
+            /** @description List UUID */
+            id: string;
+            /** @description Collection name */
+            name: string;
+            /**
+             * Format: int32
+             * @description Number of places in this list
+             */
+            place_count: number;
+            /** @description Places saved inside this collection */
+            places: components["schemas"]["ListPlaceSummary"][] | null;
+            /**
+             * Format: date-time
+             * @description Last update timestamp
+             */
+            updated_at: string;
+            /** @description Owner user UUID */
+            user_id: string;
+        };
+        ListListsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ListListsOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Personal collections owned by the authenticated user */
+            items: components["schemas"]["List"][] | null;
+        };
+        ListPlaceSummary: {
+            /**
+             * Format: date-time
+             * @description Timestamp when place was added to the list
+             */
+            added_at: string;
+            /**
+             * Format: double
+             * @description Average spend per person
+             */
+            avg_price_per_person?: number;
+            /** @description City */
+            city: string;
+            /** @description 3-letter currency code */
+            currency: string;
+            /** @description Place UUID */
+            id: string;
+            /** @description Favorite flag */
+            is_favorite: boolean;
+            /**
+             * Format: double
+             * @description Latitude
+             */
+            latitude: number;
+            /**
+             * Format: double
+             * @description Longitude
+             */
+            longitude: number;
+            /** @description Venue name */
+            name: string;
+            /** @description Neighborhood / zona */
+            neighborhood: string;
+            /**
+             * Format: int32
+             * @description Price tier 1..4
+             */
+            price_tier?: number;
+            /** @description Primary category */
+            primary_category: string;
+            /** @description been_there or want_to_go */
+            status: string;
+            /** @description Personal verdict */
+            verdict?: string;
+        };
         ListPlacesOutputBody: {
             /**
              * Format: uri
@@ -435,6 +758,12 @@ export interface components {
             visit_count: number;
         };
         PlacePhoto: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/PlacePhoto.json
+             */
+            readonly $schema?: string;
             /** @description Optional photo caption */
             caption: string;
             /**
@@ -479,6 +808,40 @@ export interface components {
              * @enum {string}
              */
             tag_group: "activity" | "attribute" | "custom";
+        };
+        PresignUploadInput: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/PresignUploadInput.json
+             */
+            readonly $schema?: string;
+            /**
+             * @description MIME type of the image to upload
+             * @enum {string}
+             */
+            content_type: "image/jpeg" | "image/png" | "image/webp" | "image/heic" | "image/heif";
+            /**
+             * @description Upload category: place, menu, or screenshot
+             * @enum {string}
+             */
+            kind: "place" | "menu" | "screenshot";
+        };
+        PresignedPutResult: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/PresignedPutResult.json
+             */
+            readonly $schema?: string;
+            /** Format: date-time */
+            expires_at: string;
+            headers?: {
+                [key: string]: string;
+            };
+            object_key: string;
+            public_url: string;
+            upload_url: string;
         };
         Profile: {
             /**
@@ -583,6 +946,20 @@ export interface components {
             label_es?: string;
             /** @description Optional updated slug */
             slug?: string;
+        };
+        UpdateListInput: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateListInput.json
+             */
+            readonly $schema?: string;
+            /** @description Updated description */
+            description?: string;
+            /** @description Updated emoji icon */
+            emoji?: string;
+            /** @description Updated collection name */
+            name?: string;
         };
         UpdatePlaceInput: {
             /**
@@ -731,6 +1108,232 @@ export interface operations {
             };
         };
     };
+    "list-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListListsOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateListInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description List UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description List UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description List UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateListInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "add-place-to-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description List UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPlaceToListRequestBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "remove-place-from-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description List UUID */
+                id: string;
+                /** @description Place UUID to remove */
+                place_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "get-me": {
         parameters: {
             query?: never;
@@ -780,6 +1383,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "presign-media-upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresignUploadInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresignedPutResult"];
                 };
             };
             /** @description Error */
@@ -984,6 +1620,74 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Place"];
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "add-place-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Place UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPhotoInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacePhoto"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-place-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Place UUID */
+                id: string;
+                /** @description Photo UUID */
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {

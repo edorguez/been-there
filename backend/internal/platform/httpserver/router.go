@@ -12,6 +12,8 @@ import (
 	"github.com/go-chi/cors"
 
 	"github.com/edorguez/been-there/backend/internal/modules/health"
+	"github.com/edorguez/been-there/backend/internal/modules/lists"
+	"github.com/edorguez/been-there/backend/internal/modules/media"
 	"github.com/edorguez/been-there/backend/internal/modules/places"
 	"github.com/edorguez/been-there/backend/internal/modules/tags"
 	"github.com/edorguez/been-there/backend/internal/modules/users"
@@ -30,6 +32,8 @@ type Dependencies struct {
 	UserService    *users.Service
 	TagsService    *tags.Service
 	PlacesService  *places.Service
+	ListsService   *lists.Service
+	MediaService   *media.Service
 	TokenVerifier  auth.TokenVerifier
 	Logger         *slog.Logger
 }
@@ -83,6 +87,8 @@ func New(deps Dependencies) (http.Handler, huma.API) {
 	users.RegisterRoutes(api, deps.UserService, authMiddleware)
 	tags.RegisterRoutes(api, deps.TagsService, authMiddleware)
 	places.RegisterRoutes(api, deps.PlacesService, authMiddleware)
+	lists.RegisterRoutes(api, deps.ListsService, authMiddleware)
+	media.RegisterRoutes(api, deps.MediaService, authMiddleware)
 
 	return router, api
 }

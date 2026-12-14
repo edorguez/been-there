@@ -187,7 +187,7 @@ func (v *JWTVerifier) Verify(_ context.Context, rawToken string) (Claims, error)
 	}
 
 	nowUnix := v.now().Unix()
-	if payload.Exp != nil && nowUnix >= *payload.Exp {
+	if payload.Exp == nil || nowUnix >= *payload.Exp {
 		return Claims{}, ErrExpiredToken
 	}
 	if payload.Nbf != nil && nowUnix < *payload.Nbf {

@@ -234,8 +234,8 @@ WHERE p.user_id = @user_id
   AND (
       sqlc.narg('search_query')::text IS NULL
       OR sqlc.narg('search_query')::text = ''
-      OR p.name ILIKE ('%' || sqlc.narg('search_query')::text || '%')
-      OR p.neighborhood ILIKE ('%' || sqlc.narg('search_query')::text || '%')
+      OR strpos(lower(p.name), lower(sqlc.narg('search_query')::text)) > 0
+      OR strpos(lower(p.neighborhood), lower(sqlc.narg('search_query')::text)) > 0
       OR word_similarity(sqlc.narg('search_query')::text, p.name) >= 0.35
       OR similarity(p.name, sqlc.narg('search_query')::text) >= 0.25
   )

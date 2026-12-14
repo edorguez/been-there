@@ -3,6 +3,7 @@ package places
 import (
 	"context"
 	"errors"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -227,6 +228,7 @@ func mapPlaceError(err error) error {
 		errors.Is(err, ErrInvalidVisitCount),
 		errors.Is(err, ErrInvalidPhotoKind),
 		errors.Is(err, ErrInvalidPhotoURL),
+		errors.Is(err, ErrInvalidObjectKey),
 		errors.Is(err, ErrUnknownTag),
 		errors.Is(err, ErrInvalidBoundingBox),
 		errors.Is(err, ErrInvalidRadius):
@@ -337,7 +339,7 @@ func parseOptionalFloat(raw, field string) (*float64, error) {
 		return nil, nil
 	}
 	val, err := strconv.ParseFloat(trimmed, 64)
-	if err != nil {
+	if err != nil || math.IsNaN(val) || math.IsInf(val, 0) {
 		return nil, errors.New("invalid number for " + field)
 	}
 	return &val, nil

@@ -22,7 +22,7 @@ import (
 
 type stubStore struct{}
 
-func (stubStore) PresignPut(_ context.Context, key, contentType string, ttl time.Duration) (storage.PresignedPutResult, error) {
+func (stubStore) PresignPut(_ context.Context, key, contentType string, _ int64, ttl time.Duration) (storage.PresignedPutResult, error) {
 	return storage.PresignedPutResult{
 		UploadURL: "https://r2.example.com/upload/" + key,
 		ObjectKey: key,
@@ -45,7 +45,7 @@ func TestPresignMediaUpload(t *testing.T) {
 	media.RegisterRoutes(api, media.NewService(stubStore{}), injectAuth)
 
 	t.Run("issues user-scoped presigned upload URL", func(t *testing.T) {
-		body := bytes.NewBufferString(`{"content_type":"image/webp","kind":"place"}`)
+		body := bytes.NewBufferString(`{"content_type":"image/webp","content_length":102400,"kind":"place"}`)
 		req := httptest.NewRequest(http.MethodPost, "/v1/media/presign", body)
 		req.Header.Set("Content-Type", "application/json")
 		rec := httptest.NewRecorder()
@@ -66,7 +66,18 @@ func TestPresignMediaUpload(t *testing.T) {
 	})
 
 	t.Run("rejects unsupported MIME type", func(t *testing.T) {
-		body := bytes.NewBufferString(`{"content_type":"application/pdf","kind":"place"}`)
+		body := bytes.NewBufferString(`{"content_type":"application/pdf","content_length":1024,"kind":"place"}`)
+		req := httptest.NewRequest(http.MethodPost, "/v1/media/presign", body)
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, req)
+		if rec.Code != http.StatusUnprocessableEntity {
+			t.Fatalf("status = %d, want 422", rec.Code)
+		}
+	})
+
+	t.Run("rejects oversized upload beyond 10MB", func(t *testing.T) {
+		body := bytes.NewBufferString(`{"content_type":"image/jpeg","content_length":20000000,"kind":"place"}`)
 		req := httptest.NewRequest(http.MethodPost, "/v1/media/presign", body)
 		req.Header.Set("Content-Type", "application/json")
 		rec := httptest.NewRecorder()

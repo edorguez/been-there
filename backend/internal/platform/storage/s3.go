@@ -71,20 +71,24 @@ func NewS3Store(cfg S3Config) (*S3Store, error) {
 	}, nil
 }
 
-// PresignPut generates a time-limited presigned PUT URL for direct client uploads.
-func (s *S3Store) PresignPut(ctx context.Context, key, contentType string, ttl time.Duration) (PresignedPutResult, error) {
+// PresignPut generates a time-limited presigned PUT URL bound to contentType and contentLength.
+func (s *S3Store) PresignPut(ctx context.Context, key, contentType string, contentLength int64, ttl time.Duration) (PresignedPutResult, error) {
 	cleanKey := strings.TrimLeft(strings.TrimSpace(key), "/")
 	if cleanKey == "" {
 		return PresignedPutResult{}, fmt.Errorf("object key is required")
+	}
+	if contentLength <= 0 {
+		return PresignedPutResult{}, fmt.Errorf("content length must be positive")
 	}
 	if ttl <= 0 {
 		ttl = 15 * time.Minute
 	}
 
 	req, err := s.presigner.PresignPutObject(ctx, &s3.PutObjectInput{
-		Bucket:      aws.String(s.bucket),
-		Key:         aws.String(cleanKey),
-		ContentType: aws.String(contentType),
+		Bucket:        aws.String(s.bucket),
+		Key:           aws.String(cleanKey),
+		ContentType:   aws.String(contentType),
+		ContentLength: aws.Int64(contentLength),
 	}, s3.WithPresignExpires(ttl))
 	if err != nil {
 		return PresignedPutResult{}, fmt.Errorf("presign put object: %w", err)

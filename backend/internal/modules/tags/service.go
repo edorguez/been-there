@@ -5,18 +5,29 @@ import (
 	"errors"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 )
 
-// Service manages curated and custom user tags.
-type Service struct {
-	repo Repository
+// CacheInvalidator invalidates cached user query results when custom tags change.
+type CacheInvalidator interface {
+	InvalidateUser(ctx context.Context, userID uuid.UUID)
 }
 
-// NewService creates a tags Service.
-func NewService(repo Repository) *Service {
-	return &Service{repo: repo}
+// Service manages curated and custom user tags.
+type Service struct {
+	repo  Repository
+	cache CacheInvalidator
+}
+
+// NewService creates a tags Service with an optional cache invalidator.
+func NewService(repo Repository, cache ...CacheInvalidator) *Service {
+	var inv CacheInvalidator
+	if len(cache) > 0 {
+		inv = cache[0]
+	}
+	return &Service{repo: repo, cache: inv}
 }
 
 // ListTags returns all curated and personal custom tags available to userID.
@@ -34,7 +45,7 @@ func (s *Service) CreateCustomTag(ctx context.Context, userID uuid.UUID, in Crea
 	if labelEs == "" {
 		labelEs = labelEn
 	}
-	if len(labelEn) == 0 || len(labelEn) > 60 || len(labelEs) > 60 {
+	if utf8.RuneCountInString(labelEn) == 0 || utf8.RuneCountInString(labelEn) > 60 || utf8.RuneCountInString(labelEs) > 60 {
 		return Tag{}, ErrInvalidTagLabel
 	}
 
@@ -75,7 +86,7 @@ func (s *Service) UpdateCustomTag(ctx context.Context, userID, tagID uuid.UUID, 
 	labelEn := existing.LabelEn
 	if in.LabelEn != nil {
 		labelEn = strings.TrimSpace(*in.LabelEn)
-		if len(labelEn) == 0 || len(labelEn) > 60 {
+		if utf8.RuneCountInString(labelEn) == 0 || utf8.RuneCountInString(labelEn) > 60 {
 			return Tag{}, ErrInvalidTagLabel
 		}
 	}
@@ -83,7 +94,7 @@ func (s *Service) UpdateCustomTag(ctx context.Context, userID, tagID uuid.UUID, 
 	labelEs := existing.LabelEs
 	if in.LabelEs != nil {
 		labelEs = strings.TrimSpace(*in.LabelEs)
-		if len(labelEs) == 0 || len(labelEs) > 60 {
+		if utf8.RuneCountInString(labelEs) == 0 || utf8.RuneCountInString(labelEs) > 60 {
 			return Tag{}, ErrInvalidTagLabel
 		}
 	}
@@ -111,7 +122,14 @@ func (s *Service) UpdateCustomTag(ctx context.Context, userID, tagID uuid.UUID, 
 		}
 	}
 
-	return s.repo.UpdateCustom(ctx, userID, tagID, slug, labelEn, labelEs, icon)
+	updated, err := s.repo.UpdateCustom(ctx, userID, tagID, slug, labelEn, labelEs, icon)
+	if err != nil {
+		return Tag{}, err
+	}
+	if s.cache != nil {
+		s.cache.InvalidateUser(ctx, userID)
+	}
+	return updated, nil
 }
 
 // DeleteCustomTag removes a personal custom tag owned by userID.
@@ -123,7 +141,13 @@ func (s *Service) DeleteCustomTag(ctx context.Context, userID, tagID uuid.UUID) 
 	if existing.IsCurated {
 		return ErrCannotMutateCurated
 	}
-	return s.repo.DeleteCustom(ctx, userID, tagID)
+	if err := s.repo.DeleteCustom(ctx, userID, tagID); err != nil {
+		return err
+	}
+	if s.cache != nil {
+		s.cache.InvalidateUser(ctx, userID)
+	}
+	return nil
 }
 
 // NormalizeSlug converts an arbitrary label into a lowercase snake_case slug.

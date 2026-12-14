@@ -57,9 +57,10 @@ var (
 	ErrInvalidVisitCount  = errors.New("visit_count must be greater than or equal to 0")
 	ErrInvalidPhotoKind   = errors.New("photo kind must be 'place' or 'menu'")
 	ErrInvalidPhotoURL    = errors.New("photo url is required")
+	ErrInvalidObjectKey   = errors.New("object_key must be scoped to the authenticated user's media prefix")
 	ErrUnknownTag         = errors.New("one or more specified tags do not exist or belong to another user")
 	ErrInvalidBoundingBox = errors.New("viewport bounding box requires valid min_lat <= max_lat and min_lng <= max_lng")
-	ErrInvalidRadius      = errors.New("radius query requires valid lat, lng, and radius_meters between 1 and 200000")
+	ErrInvalidRadius      = errors.New("radius query requires valid lat, lng, and radius_meters between 1 and 100000")
 )
 
 // PlaceTag represents a tag attached to a place (Layer 2 activity, Layer 3 attribute, or custom user tag).

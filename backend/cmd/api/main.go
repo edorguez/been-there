@@ -106,13 +106,18 @@ func run() error {
 		pgPinger = pool
 		queries := sqlcdb.New(pool)
 		userSvc = users.NewService(users.NewPostgresRepository(queries))
-		tagsSvc = tags.NewService(tags.NewPostgresRepository(queries))
-		placesSvc = places.NewService(places.NewPostgresRepository(queries), placesCache).WithObjectStore(objectStore)
+		tagsSvc = tags.NewService(tags.NewPostgresRepository(queries), placesCache)
+		placesSvc = places.NewService(places.NewPostgresRepository(queries).WithTxPool(pool), placesCache).WithObjectStore(objectStore)
 		listsSvc = lists.NewService(lists.NewPostgresRepository(queries))
 		logger.Info("connected to postgresql and applied migrations")
 	}
 
-	jwtVerifier, err := auth.NewJWTVerifier(cfg.ClerkPEMPublicKey, cfg.ClerkSecretKey)
+	hsSecret := cfg.ClerkSecretKey
+	if cfg.IsProduction() {
+		// Enforce RS256-only Clerk JWT verification in production.
+		hsSecret = ""
+	}
+	jwtVerifier, err := auth.NewJWTVerifier(cfg.ClerkPEMPublicKey, hsSecret)
 	if err != nil {
 		return fmt.Errorf("initialize clerk jwt verifier: %w", err)
 	}

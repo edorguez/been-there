@@ -23,7 +23,7 @@ func TestS3Store_PresignPutAndPublicURL(t *testing.T) {
 		t.Fatalf("NewS3Store: %v", err)
 	}
 
-	res, err := store.PresignPut(context.Background(), "/users/u1/place/photo.jpg", "image/jpeg", 10*time.Minute)
+	res, err := store.PresignPut(context.Background(), "/users/u1/place/photo.jpg", "image/jpeg", 2048, 10*time.Minute)
 	if err != nil {
 		t.Fatalf("PresignPut: %v", err)
 	}

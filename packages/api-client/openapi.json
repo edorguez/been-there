@@ -1049,6 +1049,13 @@
             "readOnly": true,
             "type": "string"
           },
+          "content_length": {
+            "description": "Exact upload size in bytes (max 10 MB)",
+            "format": "int64",
+            "maximum": 10485760,
+            "minimum": 1,
+            "type": "integer"
+          },
           "content_type": {
             "description": "MIME type of the image to upload",
             "enum": [
@@ -1072,6 +1079,7 @@
         },
         "required": [
           "content_type",
+          "content_length",
           "kind"
         ],
         "type": "object"

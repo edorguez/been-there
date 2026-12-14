@@ -2,8 +2,10 @@ package places
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/url"
+	"path"
 	"strings"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -49,6 +51,10 @@ func (s *Service) AddPhoto(ctx context.Context, userID, placeID uuid.UUID, in Ad
 	}
 
 	objectKey := strings.TrimSpace(in.ObjectKey)
+	if objectKey != "" && !isUserScopedObjectKey(userID, objectKey) {
+		return PlacePhoto{}, ErrInvalidObjectKey
+	}
+
 	photoURL := strings.TrimSpace(in.URL)
 	if photoURL == "" && objectKey != "" && s.store != nil {
 		photoURL = s.store.PublicURL(objectKey)
@@ -65,7 +71,7 @@ func (s *Service) AddPhoto(ctx context.Context, userID, placeID uuid.UUID, in Ad
 	return photo, nil
 }
 
-// DeletePhoto removes a photo from a user-owned place and cleans up its S3 object when applicable.
+// DeletePhoto removes a photo from a user-owned place and cleans up its user-scoped S3 object.
 func (s *Service) DeletePhoto(ctx context.Context, userID, placeID, photoID uuid.UUID) error {
 	existing, err := s.repo.GetPhotoByID(ctx, userID, placeID, photoID)
 	if err != nil {
@@ -74,7 +80,7 @@ func (s *Service) DeletePhoto(ctx context.Context, userID, placeID, photoID uuid
 	if err := s.repo.DeletePhoto(ctx, userID, placeID, photoID); err != nil {
 		return err
 	}
-	if existing.ObjectKey != "" && s.store != nil {
+	if existing.ObjectKey != "" && s.store != nil && isUserScopedObjectKey(userID, existing.ObjectKey) {
 		_ = s.store.DeleteObject(ctx, existing.ObjectKey)
 	}
 	s.invalidateCache(ctx, userID)
@@ -130,6 +136,18 @@ func registerPhotoRoutes(api huma.API, svc *Service, authMiddleware func(ctx hum
 		}
 		return &struct{}{}, nil
 	})
+}
+
+func isUserScopedObjectKey(userID uuid.UUID, key string) bool {
+	if strings.HasPrefix(key, "/") || strings.Contains(key, "..") || strings.Contains(key, "\\") {
+		return false
+	}
+	cleaned := path.Clean(key)
+	if cleaned != key {
+		return false
+	}
+	prefix := fmt.Sprintf("users/%s/", userID.String())
+	return strings.HasPrefix(cleaned, prefix) && len(cleaned) > len(prefix)
 }
 
 func isValidHTTPURL(raw string) bool {

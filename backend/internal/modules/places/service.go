@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 	"time"
-	"unicode"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 
@@ -50,7 +50,8 @@ func (s *Service) WithObjectStore(store storage.ObjectStore) *Service {
 // CreatePlace validates input and creates a personal place owned by userID.
 func (s *Service) CreatePlace(ctx context.Context, userID uuid.UUID, in CreatePlaceInput) (Place, error) {
 	name := strings.TrimSpace(in.Name)
-	if len(name) == 0 || len(name) > 140 {
+	nameLen := utf8.RuneCountInString(name)
+	if nameLen == 0 || nameLen > 140 {
 		return Place{}, ErrInvalidName
 	}
 
@@ -166,7 +167,8 @@ func (s *Service) UpdatePlace(ctx context.Context, userID, placeID uuid.UUID, in
 	name := existing.Name
 	if in.Name != nil {
 		name = strings.TrimSpace(*in.Name)
-		if len(name) == 0 || len(name) > 140 {
+		nameLen := utf8.RuneCountInString(name)
+		if nameLen == 0 || nameLen > 140 {
 			return Place{}, ErrInvalidName
 		}
 	}
@@ -343,10 +345,29 @@ func (s *Service) UpdatePlace(ctx context.Context, userID, placeID uuid.UUID, in
 	return updated, nil
 }
 
-// DeletePlace deletes a place owned by userID.
+// DeletePlace deletes a place owned by userID and cleans up its user-scoped S3 photos.
 func (s *Service) DeletePlace(ctx context.Context, userID, placeID uuid.UUID) error {
+	var objectKeys []string
+	if s.store != nil {
+		if existing, err := s.repo.GetByID(ctx, userID, placeID); err == nil {
+			for _, p := range existing.Photos {
+				if p.ObjectKey != "" && isUserScopedObjectKey(userID, p.ObjectKey) {
+					objectKeys = append(objectKeys, p.ObjectKey)
+				}
+			}
+			for _, p := range existing.MenuPhotos {
+				if p.ObjectKey != "" && isUserScopedObjectKey(userID, p.ObjectKey) {
+					objectKeys = append(objectKeys, p.ObjectKey)
+				}
+			}
+		}
+	}
+
 	if err := s.repo.Delete(ctx, userID, placeID); err != nil {
 		return err
+	}
+	for _, key := range objectKeys {
+		_ = s.store.DeleteObject(ctx, key)
 	}
 	s.invalidateCache(ctx, userID)
 	return nil
@@ -541,11 +562,17 @@ func (s *Service) invalidateCache(ctx context.Context, userID uuid.UUID) {
 
 func normalizeSlugs(raw []string) []string {
 	out := make([]string, 0, len(raw))
+	seen := make(map[string]struct{}, len(raw))
 	for _, s := range raw {
 		trimmed := strings.ToLower(strings.TrimSpace(s))
-		if trimmed != "" {
-			out = append(out, trimmed)
+		if trimmed == "" {
+			continue
 		}
+		if _, dup := seen[trimmed]; dup {
+			continue
+		}
+		seen[trimmed] = struct{}{}
+		out = append(out, trimmed)
 	}
 	return out
 }
@@ -566,7 +593,7 @@ func isValidCurrency(code string) bool {
 		return false
 	}
 	for _, r := range code {
-		if !unicode.IsUpper(r) || !unicode.IsLetter(r) {
+		if r < 'A' || r > 'Z' {
 			return false
 		}
 	}

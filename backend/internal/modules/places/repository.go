@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/edorguez/been-there/backend/internal/platform/db/sqlcdb"
 )
@@ -27,7 +28,8 @@ type Repository interface {
 
 // PostgresRepository implements Repository using SQLC queries.
 type PostgresRepository struct {
-	q sqlcdb.Querier
+	q    sqlcdb.Querier
+	pool *pgxpool.Pool
 }
 
 // NewPostgresRepository creates a PostgresRepository backed by SQLC.
@@ -35,25 +37,49 @@ func NewPostgresRepository(q sqlcdb.Querier) *PostgresRepository {
 	return &PostgresRepository{q: q}
 }
 
-// Create inserts a place and attaches the requested curated or custom user tags.
+// WithTxPool attaches a pgxpool.Pool so multi-statement place+tag mutations run inside a transaction.
+func (r *PostgresRepository) WithTxPool(pool *pgxpool.Pool) *PostgresRepository {
+	r.pool = pool
+	return r
+}
+
+// Create inserts a place and attaches the requested curated or custom user tags atomically.
 func (r *PostgresRepository) Create(ctx context.Context, params sqlcdb.CreatePlaceParams, tagSlugs []string) (Place, error) {
-	tagIDs, err := r.resolveTagSlugs(ctx, params.UserID, tagSlugs)
+	q := r.q
+	var tx pgx.Tx
+	if r.pool != nil {
+		var err error
+		tx, err = r.pool.Begin(ctx)
+		if err != nil {
+			return Place{}, fmt.Errorf("begin create place tx: %w", err)
+		}
+		defer func() { _ = tx.Rollback(ctx) }()
+		q = sqlcdb.New(tx)
+	}
+
+	tagIDs, err := resolveTagSlugsWith(ctx, q, params.UserID, tagSlugs)
 	if err != nil {
 		return Place{}, err
 	}
 
-	row, err := r.q.CreatePlace(ctx, params)
+	row, err := q.CreatePlace(ctx, params)
 	if err != nil {
 		return Place{}, fmt.Errorf("create place: %w", err)
 	}
 
 	for _, tagID := range tagIDs {
-		if err := r.q.AddTagToPlace(ctx, sqlcdb.AddTagToPlaceParams{
+		if err := q.AddTagToPlace(ctx, sqlcdb.AddTagToPlaceParams{
 			TagID:   tagID,
 			PlaceID: row.ID,
 			UserID:  params.UserID,
 		}); err != nil {
 			return Place{}, fmt.Errorf("attach tag to place: %w", err)
+		}
+	}
+
+	if tx != nil {
+		if err := tx.Commit(ctx); err != nil {
+			return Place{}, fmt.Errorf("commit create place tx: %w", err)
 		}
 	}
 
@@ -76,18 +102,30 @@ func (r *PostgresRepository) GetByID(ctx context.Context, userID, placeID uuid.U
 	return r.hydrateSinglePlace(ctx, userID, row)
 }
 
-// Update updates a user-owned place and optionally replaces its attached tags.
+// Update updates a user-owned place and optionally replaces its attached tags atomically.
 func (r *PostgresRepository) Update(ctx context.Context, params sqlcdb.UpdatePlaceParams, tagSlugs *[]string) (Place, error) {
+	q := r.q
+	var tx pgx.Tx
+	if r.pool != nil {
+		var err error
+		tx, err = r.pool.Begin(ctx)
+		if err != nil {
+			return Place{}, fmt.Errorf("begin update place tx: %w", err)
+		}
+		defer func() { _ = tx.Rollback(ctx) }()
+		q = sqlcdb.New(tx)
+	}
+
 	var tagIDs []uuid.UUID
 	if tagSlugs != nil {
-		resolved, err := r.resolveTagSlugs(ctx, params.UserID, *tagSlugs)
+		resolved, err := resolveTagSlugsWith(ctx, q, params.UserID, *tagSlugs)
 		if err != nil {
 			return Place{}, err
 		}
 		tagIDs = resolved
 	}
 
-	row, err := r.q.UpdatePlace(ctx, params)
+	row, err := q.UpdatePlace(ctx, params)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return Place{}, ErrPlaceNotFound
@@ -96,20 +134,26 @@ func (r *PostgresRepository) Update(ctx context.Context, params sqlcdb.UpdatePla
 	}
 
 	if tagSlugs != nil {
-		if err := r.q.ClearPlaceTags(ctx, sqlcdb.ClearPlaceTagsParams{
+		if err := q.ClearPlaceTags(ctx, sqlcdb.ClearPlaceTagsParams{
 			PlaceID: params.ID,
 			UserID:  params.UserID,
 		}); err != nil {
 			return Place{}, fmt.Errorf("clear place tags: %w", err)
 		}
 		for _, tagID := range tagIDs {
-			if err := r.q.AddTagToPlace(ctx, sqlcdb.AddTagToPlaceParams{
+			if err := q.AddTagToPlace(ctx, sqlcdb.AddTagToPlaceParams{
 				TagID:   tagID,
 				PlaceID: params.ID,
 				UserID:  params.UserID,
 			}); err != nil {
 				return Place{}, fmt.Errorf("attach updated tag: %w", err)
 			}
+		}
+	}
+
+	if tx != nil {
+		if err := tx.Commit(ctx); err != nil {
+			return Place{}, fmt.Errorf("commit update place tx: %w", err)
 		}
 	}
 
@@ -279,7 +323,7 @@ func (r *PostgresRepository) DeletePhoto(ctx context.Context, userID, placeID, p
 	return nil
 }
 
-func (r *PostgresRepository) resolveTagSlugs(ctx context.Context, userID uuid.UUID, slugs []string) ([]uuid.UUID, error) {
+func resolveTagSlugsWith(ctx context.Context, q sqlcdb.Querier, userID uuid.UUID, slugs []string) ([]uuid.UUID, error) {
 	if len(slugs) == 0 {
 		return nil, nil
 	}
@@ -290,7 +334,7 @@ func (r *PostgresRepository) resolveTagSlugs(ctx context.Context, userID uuid.UU
 			continue
 		}
 		seen[slug] = true
-		tag, err := r.q.GetTagBySlugForUser(ctx, sqlcdb.GetTagBySlugForUserParams{
+		tag, err := q.GetTagBySlugForUser(ctx, sqlcdb.GetTagBySlugForUserParams{
 			Slug:   slug,
 			UserID: &userID,
 		})

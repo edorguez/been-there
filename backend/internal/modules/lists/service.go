@@ -3,6 +3,7 @@ package lists
 import (
 	"context"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 )
@@ -25,14 +26,15 @@ func (s *Service) ListUserLists(ctx context.Context, userID uuid.UUID) ([]List, 
 // CreateList validates and creates a new collection owned by userID.
 func (s *Service) CreateList(ctx context.Context, userID uuid.UUID, in CreateListInput) (List, error) {
 	name := strings.TrimSpace(in.Name)
-	if len(name) == 0 || len(name) > 100 {
+	nameLen := utf8.RuneCountInString(name)
+	if nameLen == 0 || nameLen > 100 {
 		return List{}, ErrInvalidListName
 	}
 	emoji := strings.TrimSpace(in.Emoji)
 	if emoji == "" {
 		emoji = "📍"
 	}
-	if len(emoji) > 16 {
+	if utf8.RuneCountInString(emoji) > 16 {
 		return List{}, ErrInvalidListEmoji
 	}
 	return s.repo.Create(ctx, userID, name, strings.TrimSpace(in.Description), emoji)
@@ -53,7 +55,8 @@ func (s *Service) UpdateList(ctx context.Context, userID, listID uuid.UUID, in U
 	name := existing.Name
 	if in.Name != nil {
 		name = strings.TrimSpace(*in.Name)
-		if len(name) == 0 || len(name) > 100 {
+		nameLen := utf8.RuneCountInString(name)
+		if nameLen == 0 || nameLen > 100 {
 			return List{}, ErrInvalidListName
 		}
 	}
@@ -66,7 +69,7 @@ func (s *Service) UpdateList(ctx context.Context, userID, listID uuid.UUID, in U
 	emoji := existing.Emoji
 	if in.Emoji != nil {
 		trimmed := strings.TrimSpace(*in.Emoji)
-		if len(trimmed) > 16 {
+		if utf8.RuneCountInString(trimmed) > 16 {
 			return List{}, ErrInvalidListEmoji
 		}
 		if trimmed != "" {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
-	"unicode"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 
@@ -74,7 +74,8 @@ func (s *Service) UpdateMe(ctx context.Context, userID uuid.UUID, in UpdatePrefe
 
 	if in.DefaultCity != nil {
 		city := strings.TrimSpace(*in.DefaultCity)
-		if len(city) == 0 || len(city) > 100 {
+		cityLen := utf8.RuneCountInString(city)
+		if cityLen == 0 || cityLen > 100 {
 			return Profile{}, ErrInvalidCity
 		}
 		normalized.DefaultCity = &city
@@ -88,7 +89,7 @@ func isValidCurrencyCode(code string) bool {
 		return false
 	}
 	for _, r := range code {
-		if !unicode.IsUpper(r) || !unicode.IsLetter(r) {
+		if r < 'A' || r > 'Z' {
 			return false
 		}
 	}

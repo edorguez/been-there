@@ -817,6 +817,11 @@ export interface components {
              */
             readonly $schema?: string;
             /**
+             * Format: int64
+             * @description Exact upload size in bytes (max 10 MB)
+             */
+            content_length: number;
+            /**
              * @description MIME type of the image to upload
              * @enum {string}
              */

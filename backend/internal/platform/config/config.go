@@ -73,8 +73,8 @@ func Load() (Config, error) {
 		if cfg.RedisURL == "" {
 			return Config{}, fmt.Errorf("REDIS_URL is required in production")
 		}
-		if cfg.ClerkSecretKey == "" {
-			return Config{}, fmt.Errorf("CLERK_SECRET_KEY is required in production")
+		if cfg.ClerkPEMPublicKey == "" {
+			return Config{}, fmt.Errorf("CLERK_PEM_PUBLIC_KEY is required in production")
 		}
 	}
 

@@ -623,8 +623,8 @@ WHERE p.user_id = $3
   AND (
       $17::text IS NULL
       OR $17::text = ''
-      OR p.name ILIKE ('%' || $17::text || '%')
-      OR p.neighborhood ILIKE ('%' || $17::text || '%')
+      OR strpos(lower(p.name), lower($17::text)) > 0
+      OR strpos(lower(p.neighborhood), lower($17::text)) > 0
       OR word_similarity($17::text, p.name) >= 0.35
       OR similarity(p.name, $17::text) >= 0.25
   )

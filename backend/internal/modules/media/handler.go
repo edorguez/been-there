@@ -47,7 +47,7 @@ func RegisterRoutes(api huma.API, svc *Service, authMiddleware func(ctx huma.Con
 			switch {
 			case errors.Is(err, ErrStorageNotConfigured):
 				return nil, huma.Error503ServiceUnavailable(err.Error())
-			case errors.Is(err, ErrUnsupportedContentType), errors.Is(err, ErrInvalidUploadKind):
+			case errors.Is(err, ErrUnsupportedContentType), errors.Is(err, ErrInvalidUploadKind), errors.Is(err, ErrInvalidContentLength):
 				return nil, huma.Error422UnprocessableEntity(err.Error())
 			default:
 				return nil, huma.Error500InternalServerError("Failed to generate presigned upload URL")

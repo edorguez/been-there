@@ -33,7 +33,7 @@
   - Clerk JWT verification middleware, lazy/JIT user provisioning, `GET/PATCH /v1/me` (preferred language `es-419`/`en-US`, default currency, default city).
 - [x] **T2.3 — Places CRUD, 3-Layer Taxonomy & Custom User Tags API** *(Depends on: T2.2)*
   - Full CRUD for personal places (`been_there` / `want_to_go` / `is_favorite`, price tier, avg spend, verdict, notes, opening hours, external links) + curated & custom user tags CRUD with strict per-user ownership isolation.
-- [ ] **T2.4 — PostGIS Spatial Query, City/Viewport Filtering & Fuzzy Search API** *(Depends on: T2.3)*
+- [x] **T2.4 — PostGIS Spatial Query, City/Viewport Filtering & Fuzzy Search API** *(Depends on: T2.3)*
   - Viewport bounding-box (`min_lat/max_lat/min_lng/max_lng`), radius from GPS, city/zona, category, multi-tag (`AND`/`OR`), max budget, status, open-now filter, fuzzy name search (`pg_trgm`), and Redis query caching.
 - [ ] **T2.5 — S3/MinIO/R2 Presigned Uploads, Lists API & Shared TS SDK** *(Depends on: T2.4)*
   - Direct presigned photo/menu upload URLs, photo attachment/deletion, Personal Lists CRUD, OpenAPI export -> regenerate `packages/api-client/`, full Postgres/PostGIS + Redis integration test suite.

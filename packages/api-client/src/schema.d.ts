@@ -55,7 +55,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Search and filter personal places
+         * @description Supports PostGIS viewport bounding-box, GPS radius proximity, city/zona, category, multi-tag (AND/OR), budget, status, live open-now, and pg_trgm fuzzy text search.
+         */
+        get: operations["list-places"];
         put?: never;
         /**
          * Create a personal place
@@ -298,6 +302,26 @@ export interface components {
             website?: string;
             /** @description WhatsApp contact number or link */
             whatsapp?: string;
+        };
+        ListPlacesOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ListPlacesOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Matching personal places */
+            items: components["schemas"]["Place"][] | null;
+            /**
+             * Format: int32
+             * @description Page size applied
+             */
+            limit: number;
+            /**
+             * Format: int32
+             * @description Pagination offset applied
+             */
+            offset: number;
         };
         ListTagsOutputBody: {
             /**
@@ -756,6 +780,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-places": {
+        parameters: {
+            query?: {
+                /** @description Filter by status (been_there or want_to_go) */
+                status?: "" | "been_there" | "want_to_go";
+                /** @description Filter by favorite flag */
+                is_favorite?: "" | "true" | "false";
+                /** @description Filter by city (case-insensitive) */
+                city?: string;
+                /** @description Filter by neighborhood / zona (case-insensitive) */
+                neighborhood?: string;
+                /** @description Filter by primary category */
+                primary_category?: "" | "bar" | "nightclub" | "restaurant" | "fast_food" | "cafe" | "cinema" | "entertainment" | "live_music" | "outdoors" | "other";
+                /** @description Filter by personal verdict */
+                verdict?: "" | "must_return" | "solid" | "skip";
+                /** @description Maximum price tier (1..4) */
+                max_price_tier?: string;
+                /** @description Maximum average spend per person */
+                max_price_per_person?: string;
+                /** @description Viewport bounding-box south latitude */
+                min_lat?: string;
+                /** @description Viewport bounding-box north latitude */
+                max_lat?: string;
+                /** @description Viewport bounding-box west longitude */
+                min_lng?: string;
+                /** @description Viewport bounding-box east longitude */
+                max_lng?: string;
+                /** @description Reference latitude for distance sorting and radius filter */
+                near_lat?: string;
+                /** @description Reference longitude for distance sorting and radius filter */
+                near_lng?: string;
+                /** @description Search radius in meters around near_lat/near_lng (max 100000) */
+                radius_meters?: string;
+                /** @description Fuzzy search query matching venue name or neighborhood */
+                q?: string;
+                /** @description Comma-separated tag slugs (e.g. pool,burgers) */
+                tags?: string;
+                /** @description Multi-tag matching mode: any (OR, default) or all (AND) */
+                tag_match?: "" | "any" | "all";
+                /** @description Filter by live open-now status */
+                open_now?: "" | "true" | "false";
+                /** @description Maximum places to return */
+                limit?: number;
+                /** @description Pagination offset */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListPlacesOutputBody"];
                 };
             };
             /** @description Error */

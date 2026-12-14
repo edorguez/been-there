@@ -43,6 +43,25 @@ func run() error {
 	defer stop()
 
 	var (
+		redisPinger health.DependencyPinger
+		placesCache places.QueryCache
+	)
+	if cfg.RedisURL != "" {
+		redisClient, err := redis.NewClient(ctx, cfg.RedisURL)
+		if err != nil {
+			return fmt.Errorf("connect to redis: %w", err)
+		}
+		defer func() {
+			if closeErr := redisClient.Close(); closeErr != nil {
+				logger.Warn("failed to close redis client", "error", closeErr)
+			}
+		}()
+		redisPinger = redisClient
+		placesCache = places.NewRedisQueryCache(redisClient)
+		logger.Info("connected to redis")
+	}
+
+	var (
 		pgPinger  health.DependencyPinger
 		userSvc   *users.Service
 		tagsSvc   *tags.Service
@@ -62,28 +81,13 @@ func run() error {
 		queries := sqlcdb.New(pool)
 		userSvc = users.NewService(users.NewPostgresRepository(queries))
 		tagsSvc = tags.NewService(tags.NewPostgresRepository(queries))
-		placesSvc = places.NewService(places.NewPostgresRepository(queries))
+		placesSvc = places.NewService(places.NewPostgresRepository(queries), placesCache)
 		logger.Info("connected to postgresql and applied migrations")
 	}
 
 	jwtVerifier, err := auth.NewJWTVerifier(cfg.ClerkPEMPublicKey, cfg.ClerkSecretKey)
 	if err != nil {
 		return fmt.Errorf("initialize clerk jwt verifier: %w", err)
-	}
-
-	var redisPinger health.DependencyPinger
-	if cfg.RedisURL != "" {
-		redisClient, err := redis.NewClient(ctx, cfg.RedisURL)
-		if err != nil {
-			return fmt.Errorf("connect to redis: %w", err)
-		}
-		defer func() {
-			if closeErr := redisClient.Close(); closeErr != nil {
-				logger.Warn("failed to close redis client", "error", closeErr)
-			}
-		}()
-		redisPinger = redisClient
-		logger.Info("connected to redis")
 	}
 
 	handler, _ := httpserver.New(httpserver.Dependencies{

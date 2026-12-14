@@ -344,6 +344,187 @@ func (s *Service) DeletePlace(ctx context.Context, userID, placeID uuid.UUID) er
 	return nil
 }
 
+// SearchPlaces validates spatial, taxonomy, budget, and fuzzy filters and returns matching places.
+func (s *Service) SearchPlaces(ctx context.Context, userID uuid.UUID, filter SearchPlacesFilter) ([]Place, error) {
+	normalized, err := normalizeAndValidateSearchFilter(filter)
+	if err != nil {
+		return nil, err
+	}
+
+	cacheKey := ""
+	// Skip cache when open_now is active so real-time open/close transitions stay accurate.
+	if s.cache != nil && normalized.OpenNow == nil {
+		cacheKey = buildSearchCacheKey(normalized)
+		if cacheKey != "" {
+			if cached, hit := s.cache.GetSearchResult(ctx, userID, cacheKey); hit {
+				return cached, nil
+			}
+		}
+	}
+
+	repoFilter := normalized
+	if normalized.OpenNow != nil {
+		// Fetch full bounded window before in-memory open_now filtering so pagination stays accurate.
+		repoFilter.Limit = 200
+		repoFilter.Offset = 0
+	}
+
+	items, err := s.repo.Search(ctx, userID, repoFilter)
+	if err != nil {
+		return nil, err
+	}
+
+	if normalized.OpenNow != nil {
+		wantOpen := *normalized.OpenNow
+		now := s.now()
+		filtered := make([]Place, 0, len(items))
+		for _, p := range items {
+			openNow := EvaluateIsOpenNow(p.OpeningHours, now)
+			p.IsOpenNow = openNow
+			if openNow != nil && *openNow == wantOpen {
+				filtered = append(filtered, p)
+			}
+		}
+		start := int(normalized.Offset)
+		if start >= len(filtered) {
+			return []Place{}, nil
+		}
+		end := start + int(normalized.Limit)
+		if end > len(filtered) {
+			end = len(filtered)
+		}
+		items = filtered[start:end]
+	}
+
+	if s.cache != nil && cacheKey != "" {
+		s.cache.SetSearchResult(ctx, userID, cacheKey, items, searchCacheTTL)
+	}
+
+	return items, nil
+}
+
+func normalizeAndValidateSearchFilter(f SearchPlacesFilter) (SearchPlacesFilter, error) {
+	if f.Status != nil {
+		v := strings.TrimSpace(*f.Status)
+		if v == "" {
+			f.Status = nil
+		} else if v != StatusBeenThere && v != StatusWantToGo {
+			return SearchPlacesFilter{}, ErrInvalidStatus
+		} else {
+			f.Status = &v
+		}
+	}
+
+	if f.PrimaryCategory != nil {
+		v := strings.TrimSpace(*f.PrimaryCategory)
+		if v == "" {
+			f.PrimaryCategory = nil
+		} else if !ValidPrimaryCategories[v] {
+			return SearchPlacesFilter{}, ErrInvalidCategory
+		} else {
+			f.PrimaryCategory = &v
+		}
+	}
+
+	if f.Verdict != nil {
+		v := strings.TrimSpace(*f.Verdict)
+		if v == "" {
+			f.Verdict = nil
+		} else if !isValidVerdict(v) {
+			return SearchPlacesFilter{}, ErrInvalidVerdict
+		} else {
+			f.Verdict = &v
+		}
+	}
+
+	if f.City != nil {
+		v := strings.TrimSpace(*f.City)
+		if v == "" {
+			f.City = nil
+		} else {
+			f.City = &v
+		}
+	}
+
+	if f.Neighborhood != nil {
+		v := strings.TrimSpace(*f.Neighborhood)
+		if v == "" {
+			f.Neighborhood = nil
+		} else {
+			f.Neighborhood = &v
+		}
+	}
+
+	if f.SearchQuery != nil {
+		v := strings.TrimSpace(*f.SearchQuery)
+		if v == "" {
+			f.SearchQuery = nil
+		} else {
+			f.SearchQuery = &v
+		}
+	}
+
+	if f.MaxPriceTier != nil && (*f.MaxPriceTier < 1 || *f.MaxPriceTier > 4) {
+		return SearchPlacesFilter{}, ErrInvalidPriceTier
+	}
+	if f.MaxPricePerPerson != nil && *f.MaxPricePerPerson < 0 {
+		return SearchPlacesFilter{}, ErrInvalidAvgPrice
+	}
+
+	bboxCount := 0
+	if f.MinLat != nil {
+		bboxCount++
+	}
+	if f.MaxLat != nil {
+		bboxCount++
+	}
+	if f.MinLng != nil {
+		bboxCount++
+	}
+	if f.MaxLng != nil {
+		bboxCount++
+	}
+	if bboxCount > 0 {
+		if bboxCount != 4 {
+			return SearchPlacesFilter{}, ErrInvalidBoundingBox
+		}
+		if *f.MinLat < -90 || *f.MaxLat > 90 || *f.MinLat > *f.MaxLat ||
+			*f.MinLng < -180 || *f.MaxLng > 180 || *f.MinLng > *f.MaxLng {
+			return SearchPlacesFilter{}, ErrInvalidBoundingBox
+		}
+	}
+
+	hasNearLat := f.NearLat != nil
+	hasNearLng := f.NearLng != nil
+	if hasNearLat != hasNearLng {
+		return SearchPlacesFilter{}, ErrInvalidCoordinates
+	}
+	if hasNearLat {
+		if *f.NearLat < -90 || *f.NearLat > 90 || *f.NearLng < -180 || *f.NearLng > 180 {
+			return SearchPlacesFilter{}, ErrInvalidCoordinates
+		}
+	}
+	if f.RadiusMeters != nil {
+		if !hasNearLat || *f.RadiusMeters <= 0 || *f.RadiusMeters > 100000 {
+			return SearchPlacesFilter{}, ErrInvalidRadius
+		}
+	}
+
+	f.TagSlugs = normalizeSlugs(f.TagSlugs)
+
+	if f.Limit <= 0 {
+		f.Limit = 50
+	}
+	if f.Limit > 200 {
+		f.Limit = 200
+	}
+	if f.Offset < 0 {
+		f.Offset = 0
+	}
+
+	return f, nil
+}
+
 func (s *Service) invalidateCache(ctx context.Context, userID uuid.UUID) {
 	if s.cache != nil {
 		s.cache.InvalidateUser(ctx, userID)

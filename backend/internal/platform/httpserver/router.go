@@ -12,6 +12,8 @@ import (
 	"github.com/go-chi/cors"
 
 	"github.com/edorguez/been-there/backend/internal/modules/health"
+	"github.com/edorguez/been-there/backend/internal/modules/places"
+	"github.com/edorguez/been-there/backend/internal/modules/tags"
 	"github.com/edorguez/been-there/backend/internal/modules/users"
 	"github.com/edorguez/been-there/backend/internal/platform/auth"
 )
@@ -26,6 +28,8 @@ type Dependencies struct {
 	AllowedOrigins []string
 	HealthService  *health.Service
 	UserService    *users.Service
+	TagsService    *tags.Service
+	PlacesService  *places.Service
 	TokenVerifier  auth.TokenVerifier
 	Logger         *slog.Logger
 }
@@ -77,6 +81,8 @@ func New(deps Dependencies) (http.Handler, huma.API) {
 	}
 	health.RegisterRoutes(api, healthSvc)
 	users.RegisterRoutes(api, deps.UserService, authMiddleware)
+	tags.RegisterRoutes(api, deps.TagsService, authMiddleware)
+	places.RegisterRoutes(api, deps.PlacesService, authMiddleware)
 
 	return router, api
 }

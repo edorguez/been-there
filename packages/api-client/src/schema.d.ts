@@ -48,10 +48,198 @@ export interface paths {
         patch: operations["update-me"];
         trace?: never;
     };
+    "/v1/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a personal place
+         * @description Saves a personal venue (been_there or want_to_go) with coordinates, 3-layer taxonomy tags, price tier, verdict, notes, opening hours, and external links.
+         */
+        post: operations["create-place"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/places/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a personal place by ID
+         * @description Returns full details for a single venue owned by the authenticated user.
+         */
+        get: operations["get-place"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a personal place
+         * @description Deletes a personal place owned by the authenticated user.
+         */
+        delete: operations["delete-place"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a personal place
+         * @description Partially updates status, favorite flag, coordinates, taxonomy tags, price tier, verdict, notes, opening hours, or links for a user-owned place.
+         */
+        patch: operations["update-place"];
+        trace?: never;
+    };
+    "/v1/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List curated and custom user tags
+         * @description Returns all seeded bilingual curated tags (activities and attributes) plus the authenticated user's custom tags.
+         */
+        get: operations["list-tags"];
+        put?: never;
+        /**
+         * Create a personal custom tag
+         * @description Creates a user-scoped custom tag (e.g. 'Las Mercedes Crew', 'Cheap Beers') isolated to the authenticated user.
+         */
+        post: operations["create-custom-tag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tags/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a personal custom tag
+         * @description Deletes a custom tag owned by the authenticated user.
+         */
+        delete: operations["delete-custom-tag"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a personal custom tag
+         * @description Updates label, slug, or icon of a custom tag owned by the authenticated user.
+         */
+        patch: operations["update-custom-tag"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        CreateCustomTagInput: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CreateCustomTagInput.json
+             */
+            readonly $schema?: string;
+            /** @description Optional emoji icon (defaults to 🏷️) */
+            icon?: string;
+            /** @description English label (or single label copied to both locales) */
+            label_en: string;
+            /** @description Optional Spanish label (defaults to label_en if omitted) */
+            label_es?: string;
+            /** @description Optional custom slug (auto-generated from label if omitted) */
+            slug?: string;
+        };
+        CreatePlaceInput: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CreatePlaceInput.json
+             */
+            readonly $schema?: string;
+            /** @description Street address */
+            address?: string;
+            /**
+             * Format: double
+             * @description Average spend per person
+             */
+            avg_price_per_person?: number;
+            /** @description City name (defaults to Caracas) */
+            city?: string;
+            /** @description Currency code (defaults to USD) */
+            currency?: string;
+            /** @description External links */
+            external_links?: components["schemas"]["ExternalLinks"];
+            /** @description Google Place ID */
+            google_place_id?: string;
+            /** @description Mark as favorite */
+            is_favorite?: boolean;
+            /**
+             * Format: date-time
+             * @description Last visited timestamp
+             */
+            last_visited_at?: string;
+            /**
+             * Format: double
+             * @description WGS84 latitude
+             */
+            latitude: number;
+            /**
+             * Format: double
+             * @description WGS84 longitude
+             */
+            longitude: number;
+            /** @description Menu URL */
+            menu_url?: string;
+            /** @description Venue name */
+            name: string;
+            /** @description Neighborhood / zona */
+            neighborhood?: string;
+            /** @description Personal notes */
+            notes?: string;
+            /** @description Weekly opening hours by day (mon..sun) */
+            opening_hours?: {
+                [key: string]: string[] | null;
+            };
+            /**
+             * Format: int32
+             * @description Price tier 1..4
+             */
+            price_tier?: number;
+            /**
+             * @description Layer 1 primary category
+             * @enum {string}
+             */
+            primary_category: "bar" | "nightclub" | "restaurant" | "fast_food" | "cafe" | "cinema" | "entertainment" | "live_music" | "outdoors" | "other";
+            /**
+             * @description been_there or want_to_go (defaults to want_to_go)
+             * @enum {string}
+             */
+            status?: "been_there" | "want_to_go";
+            /** @description Slugs of curated or custom tags to attach */
+            tag_slugs?: string[] | null;
+            /** @description Personal verdict: must_return, solid, or skip */
+            verdict?: string;
+            /**
+             * Format: int32
+             * @description Number of visits
+             */
+            visit_count?: number;
+        };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
             location?: string;
@@ -98,6 +286,175 @@ export interface components {
              * @example https://example.com/errors/example
              */
             type: string;
+        };
+        ExternalLinks: {
+            /** @description Google Maps link */
+            google_maps_url?: string;
+            /** @description Instagram handle (e.g. @venue) */
+            instagram_handle?: string;
+            /** @description Phone number */
+            phone?: string;
+            /** @description Official website URL */
+            website?: string;
+            /** @description WhatsApp contact number or link */
+            whatsapp?: string;
+        };
+        ListTagsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ListTagsOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Curated and personal custom tags available to the user */
+            items: components["schemas"]["Tag"][] | null;
+        };
+        Place: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/Place.json
+             */
+            readonly $schema?: string;
+            /** @description Street address */
+            address: string;
+            /**
+             * Format: double
+             * @description Estimated average spend per person
+             */
+            avg_price_per_person?: number;
+            /** @description City name (e.g. Caracas) */
+            city: string;
+            /**
+             * Format: date-time
+             * @description Creation timestamp (UTC)
+             */
+            created_at: string;
+            /** @description 3-letter currency code (default USD) */
+            currency: string;
+            /**
+             * Format: double
+             * @description Distance in meters from query coordinates when near_lat/near_lng are provided
+             */
+            distance_meters?: number;
+            /** @description External links (Google Maps, Instagram, WhatsApp, phone, website) */
+            external_links: components["schemas"]["ExternalLinks"];
+            /** @description Optional Google Places ID */
+            google_place_id: string;
+            /** @description Place UUID */
+            id: string;
+            /** @description Highlighted favorite flag */
+            is_favorite: boolean;
+            /** @description Computed live open status when opening_hours are present */
+            is_open_now?: boolean;
+            /**
+             * Format: date-time
+             * @description Timestamp of most recent visit
+             */
+            last_visited_at?: string;
+            /**
+             * Format: double
+             * @description WGS84 latitude (-90 to 90)
+             */
+            latitude: number;
+            /**
+             * Format: double
+             * @description WGS84 longitude (-180 to 180)
+             */
+            longitude: number;
+            /** @description Menu photos */
+            menu_photos: components["schemas"]["PlacePhoto"][] | null;
+            /** @description External digital menu URL */
+            menu_url: string;
+            /** @description Venue name */
+            name: string;
+            /** @description Neighborhood / zona (e.g. Las Mercedes, Chacao) */
+            neighborhood: string;
+            /** @description Personal notes and recommendations */
+            notes: string;
+            /** @description Weekly opening hours by day (mon..sun) */
+            opening_hours: {
+                [key: string]: string[] | null;
+            };
+            /** @description Venue photos */
+            photos: components["schemas"]["PlacePhoto"][] | null;
+            /**
+             * Format: int32
+             * @description Price tier 1 ($) to 4 ($$$$)
+             */
+            price_tier?: number;
+            /**
+             * @description Layer 1 primary category
+             * @enum {string}
+             */
+            primary_category: "bar" | "nightclub" | "restaurant" | "fast_food" | "cafe" | "cinema" | "entertainment" | "live_music" | "outdoors" | "other";
+            /**
+             * @description Personal status: been_there or want_to_go
+             * @enum {string}
+             */
+            status: "been_there" | "want_to_go";
+            /** @description Attached Layer 2 activities, Layer 3 attributes, and custom tags */
+            tags: components["schemas"]["PlaceTag"][] | null;
+            /**
+             * Format: date-time
+             * @description Last update timestamp (UTC)
+             */
+            updated_at: string;
+            /** @description Owner user UUID */
+            user_id: string;
+            /** @description Personal verdict: must_return, solid, or skip */
+            verdict?: string;
+            /**
+             * Format: int32
+             * @description Number of times visited
+             */
+            visit_count: number;
+        };
+        PlacePhoto: {
+            /** @description Optional photo caption */
+            caption: string;
+            /**
+             * Format: date-time
+             * @description Upload timestamp (UTC)
+             */
+            created_at: string;
+            /** @description Photo UUID */
+            id: string;
+            /**
+             * @description Photo kind: place or menu
+             * @enum {string}
+             */
+            kind: "place" | "menu";
+            /** @description S3 object key in RustFS/Cloudflare R2 (empty for external URLs) */
+            object_key: string;
+            /** @description Parent place UUID */
+            place_id: string;
+            /**
+             * Format: int32
+             * @description Display sort order
+             */
+            sort_order: number;
+            /** @description Public photo URL */
+            url: string;
+        };
+        PlaceTag: {
+            /** @description Emoji icon */
+            icon: string;
+            /** @description Tag UUID */
+            id: string;
+            /** @description Whether this tag is a built-in curated tag */
+            is_curated: boolean;
+            /** @description English label */
+            label_en: string;
+            /** @description Spanish (LATAM) label */
+            label_es: string;
+            /** @description Normalized tag slug */
+            slug: string;
+            /**
+             * @description Taxonomy group
+             * @enum {string}
+             */
+            tag_group: "activity" | "attribute" | "custom";
         };
         Profile: {
             /**
@@ -156,6 +513,128 @@ export interface components {
             timestamp: string;
             /** @description Semantic version of the API */
             version: string;
+        };
+        Tag: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/Tag.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: date-time
+             * @description Creation timestamp (UTC)
+             */
+            created_at: string;
+            /** @description Emoji or icon identifier */
+            icon: string;
+            /** @description Tag UUID */
+            id: string;
+            /** @description True for built-in curated tags, false for custom user tags */
+            is_curated: boolean;
+            /** @description English display label */
+            label_en: string;
+            /** @description Spanish (LATAM) display label */
+            label_es: string;
+            /** @description Normalized snake_case tag identifier (e.g. pool, las_mercedes_crew) */
+            slug: string;
+            /**
+             * @description Taxonomy layer: activity, attribute, or custom
+             * @enum {string}
+             */
+            tag_group: "activity" | "attribute" | "custom";
+        };
+        UpdateCustomTagInput: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateCustomTagInput.json
+             */
+            readonly $schema?: string;
+            /** @description Optional updated emoji icon */
+            icon?: string;
+            /** @description Optional updated English label */
+            label_en?: string;
+            /** @description Optional updated Spanish label */
+            label_es?: string;
+            /** @description Optional updated slug */
+            slug?: string;
+        };
+        UpdatePlaceInput: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdatePlaceInput.json
+             */
+            readonly $schema?: string;
+            /** @description Updated address */
+            address?: string;
+            /**
+             * Format: double
+             * @description Updated average price per person
+             */
+            avg_price_per_person?: number;
+            /** @description Updated city */
+            city?: string;
+            /** @description Updated 3-letter currency */
+            currency?: string;
+            /** @description Updated external links */
+            external_links?: components["schemas"]["ExternalLinks"];
+            /** @description Updated Google Place ID */
+            google_place_id?: string;
+            /** @description Updated favorite flag */
+            is_favorite?: boolean;
+            /**
+             * Format: date-time
+             * @description Updated last visited timestamp
+             */
+            last_visited_at?: string;
+            /**
+             * Format: double
+             * @description Updated latitude
+             */
+            latitude?: number;
+            /**
+             * Format: double
+             * @description Updated longitude
+             */
+            longitude?: number;
+            /** @description Updated menu URL */
+            menu_url?: string;
+            /** @description Updated venue name */
+            name?: string;
+            /** @description Updated neighborhood / zona */
+            neighborhood?: string;
+            /** @description Updated notes */
+            notes?: string;
+            /** @description Updated opening hours */
+            opening_hours?: {
+                [key: string]: string[] | null;
+            };
+            /**
+             * Format: int32
+             * @description Updated price tier 1..4
+             */
+            price_tier?: number;
+            /**
+             * @description Updated primary category
+             * @enum {string}
+             */
+            primary_category?: "bar" | "nightclub" | "restaurant" | "fast_food" | "cafe" | "cinema" | "entertainment" | "live_music" | "outdoors" | "other";
+            /**
+             * @description Updated status
+             * @enum {string}
+             */
+            status?: "been_there" | "want_to_go";
+            /** @description Replacement list of tag slugs */
+            tag_slugs?: string[];
+            /** @description Updated verdict (must_return, solid, skip, or empty string to clear) */
+            verdict?: string;
+            /**
+             * Format: int32
+             * @description Updated visit count
+             */
+            visit_count?: number;
         };
         UpdatePreferencesInput: {
             /**
@@ -277,6 +756,265 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePlaceInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Place"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Place UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Place"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Place UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Place UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePlaceInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Place"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListTagsOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-custom-tag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCustomTagInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tag"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-custom-tag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Custom tag UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-custom-tag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Custom tag UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCustomTagInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tag"];
                 };
             };
             /** @description Error */

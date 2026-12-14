@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/edorguez/been-there/backend/internal/modules/health"
+	"github.com/edorguez/been-there/backend/internal/modules/places"
+	"github.com/edorguez/been-there/backend/internal/modules/tags"
 	"github.com/edorguez/been-there/backend/internal/modules/users"
 	"github.com/edorguez/been-there/backend/internal/platform/auth"
 	"github.com/edorguez/been-there/backend/internal/platform/config"
@@ -41,8 +43,10 @@ func run() error {
 	defer stop()
 
 	var (
-		pgPinger health.DependencyPinger
-		userSvc  *users.Service
+		pgPinger  health.DependencyPinger
+		userSvc   *users.Service
+		tagsSvc   *tags.Service
+		placesSvc *places.Service
 	)
 	if cfg.DatabaseURL != "" {
 		pool, err := db.NewPool(ctx, cfg.DatabaseURL)
@@ -57,6 +61,8 @@ func run() error {
 		pgPinger = pool
 		queries := sqlcdb.New(pool)
 		userSvc = users.NewService(users.NewPostgresRepository(queries))
+		tagsSvc = tags.NewService(tags.NewPostgresRepository(queries))
+		placesSvc = places.NewService(places.NewPostgresRepository(queries))
 		logger.Info("connected to postgresql and applied migrations")
 	}
 
@@ -84,6 +90,8 @@ func run() error {
 		AllowedOrigins: cfg.CORSAllowedOrigins,
 		HealthService:  health.NewService(httpserver.APIVersion, pgPinger, redisPinger),
 		UserService:    userSvc,
+		TagsService:    tagsSvc,
+		PlacesService:  placesSvc,
 		TokenVerifier:  jwtVerifier,
 		Logger:         logger,
 	})

@@ -44,8 +44,12 @@ func run() error {
 			return fmt.Errorf("connect to postgres: %w", err)
 		}
 		defer pool.Close()
+
+		if err := db.Migrate(ctx, pool); err != nil {
+			return fmt.Errorf("run database migrations: %w", err)
+		}
 		pgPinger = pool
-		logger.Info("connected to postgresql")
+		logger.Info("connected to postgresql and applied migrations")
 	}
 
 	var redisPinger health.DependencyPinger

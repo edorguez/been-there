@@ -20,14 +20,14 @@
 - [x] **T1.4 — Expo + Unistyles v3 Mobile Skeleton, API Client & GitHub Actions CI** *(Depends on: T1.3)*
   - **Scope:** `pnpm-workspace.yaml`, `packages/api-client` (`openapi-typescript` codegen + typed client + tests), `apps/mobile` (Expo + Unistyles v3 `*.styles.ts` + single-variable `ACTIVE_BRAND_PRESET` light/dark theme + `i18next` `es-419`/`en-US` + Jest tests), `.github/workflows/ci.yml`.
   - **Done when:** `pnpm typecheck`, `pnpm lint`, `pnpm test`, and OpenAPI codegen all pass locally and in GitHub Actions CI.
-- [ ] **🛑 HUMAN CHECKPOINT 1:** Open Checkpoint 1 PR, confirm CI passes, pause for human review & merge.
+- [x] **🛑 HUMAN CHECKPOINT 1:** Open Checkpoint 1 PR, confirm CI passes, pause for human review & merge.
 
 ---
 
 ## Phase 2 — Identity, PostGIS Geo Engine & Media API
 **Branch:** `feat/phase-2-geo-backend` | **Checkpoint PR:** `#2`
 
-- [ ] **T2.1 — Core Database Schema, PostGIS Indexes & SQLC Layer** *(Depends on: Checkpoint 1)*
+- [x] **T2.1 — Core Database Schema, PostGIS Indexes & SQLC Layer** *(Depends on: Checkpoint 1)*
   - Migrations (`users`, `places`, `tags`, `place_tags`, `place_photos`, `lists`, `list_places`, `enrichment_jobs`), PostGIS GIST spatial index, `pg_trgm` fuzzy search index, seed curated EN/ES tags, SQLC generation.
 - [ ] **T2.2 — Clerk JWT Middleware & User Profile/Preferences API** *(Depends on: T2.1)*
   - Clerk JWT verification middleware, lazy/JIT user provisioning, `GET/PATCH /v1/me` (preferred language `es-419`/`en-US`, default currency, default city).

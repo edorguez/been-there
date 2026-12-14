@@ -23,6 +23,7 @@ type Config struct {
 	S3SecretKey        string
 	S3UsePathStyle     bool
 	ClerkSecretKey     string
+	ClerkPEMPublicKey  string
 }
 
 // Load reads configuration from environment variables with safe development defaults.
@@ -62,6 +63,7 @@ func Load() (Config, error) {
 		S3SecretKey:        envString("S3_SECRET_KEY", ""),
 		S3UsePathStyle:     usePathStyle,
 		ClerkSecretKey:     envString("CLERK_SECRET_KEY", ""),
+		ClerkPEMPublicKey:  envString("CLERK_PEM_PUBLIC_KEY", ""),
 	}
 
 	if cfg.IsProduction() {

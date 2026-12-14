@@ -12,8 +12,11 @@ import (
 	"time"
 
 	"github.com/edorguez/been-there/backend/internal/modules/health"
+	"github.com/edorguez/been-there/backend/internal/modules/users"
+	"github.com/edorguez/been-there/backend/internal/platform/auth"
 	"github.com/edorguez/been-there/backend/internal/platform/config"
 	"github.com/edorguez/been-there/backend/internal/platform/db"
+	"github.com/edorguez/been-there/backend/internal/platform/db/sqlcdb"
 	"github.com/edorguez/been-there/backend/internal/platform/httpserver"
 	"github.com/edorguez/been-there/backend/internal/platform/redis"
 )
@@ -37,7 +40,10 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	var pgPinger health.DependencyPinger
+	var (
+		pgPinger health.DependencyPinger
+		userSvc  *users.Service
+	)
 	if cfg.DatabaseURL != "" {
 		pool, err := db.NewPool(ctx, cfg.DatabaseURL)
 		if err != nil {
@@ -49,7 +55,14 @@ func run() error {
 			return fmt.Errorf("run database migrations: %w", err)
 		}
 		pgPinger = pool
+		queries := sqlcdb.New(pool)
+		userSvc = users.NewService(users.NewPostgresRepository(queries))
 		logger.Info("connected to postgresql and applied migrations")
+	}
+
+	jwtVerifier, err := auth.NewJWTVerifier(cfg.ClerkPEMPublicKey, cfg.ClerkSecretKey)
+	if err != nil {
+		return fmt.Errorf("initialize clerk jwt verifier: %w", err)
 	}
 
 	var redisPinger health.DependencyPinger
@@ -70,6 +83,8 @@ func run() error {
 	handler, _ := httpserver.New(httpserver.Dependencies{
 		AllowedOrigins: cfg.CORSAllowedOrigins,
 		HealthService:  health.NewService(httpserver.APIVersion, pgPinger, redisPinger),
+		UserService:    userSvc,
+		TokenVerifier:  jwtVerifier,
 		Logger:         logger,
 	})
 

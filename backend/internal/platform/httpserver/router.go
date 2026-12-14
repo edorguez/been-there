@@ -12,6 +12,8 @@ import (
 	"github.com/go-chi/cors"
 
 	"github.com/edorguez/been-there/backend/internal/modules/health"
+	"github.com/edorguez/been-there/backend/internal/modules/users"
+	"github.com/edorguez/been-there/backend/internal/platform/auth"
 )
 
 const (
@@ -23,6 +25,8 @@ const (
 type Dependencies struct {
 	AllowedOrigins []string
 	HealthService  *health.Service
+	UserService    *users.Service
+	TokenVerifier  auth.TokenVerifier
 	Logger         *slog.Logger
 }
 
@@ -49,14 +53,30 @@ func New(deps Dependencies) (http.Handler, huma.API) {
 
 	humaCfg := huma.DefaultConfig(APITitle, APIVersion)
 	humaCfg.Info.Description = "Personal city-discovery API for been-there (Mobile & Web)."
+	if humaCfg.Components.SecuritySchemes == nil {
+		humaCfg.Components.SecuritySchemes = map[string]*huma.SecurityScheme{}
+	}
+	humaCfg.Components.SecuritySchemes["BearerAuth"] = &huma.SecurityScheme{
+		Type:         "http",
+		Scheme:       "bearer",
+		BearerFormat: "JWT",
+		Description:  "Clerk session JWT passed as Authorization: Bearer <token>",
+	}
 
 	api := humachi.New(router, humaCfg)
+
+	var provisioner auth.UserProvisioner
+	if deps.UserService != nil {
+		provisioner = deps.UserService
+	}
+	authMiddleware := auth.NewHumaAuthMiddleware(api, deps.TokenVerifier, provisioner)
 
 	healthSvc := deps.HealthService
 	if healthSvc == nil {
 		healthSvc = health.NewService(APIVersion, nil, nil)
 	}
 	health.RegisterRoutes(api, healthSvc)
+	users.RegisterRoutes(api, deps.UserService, authMiddleware)
 
 	return router, api
 }

@@ -24,10 +24,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get current user profile and preferences
+         * @description Returns the authenticated user's profile and preferences, lazily provisioning the account on first Clerk sign-in.
+         */
+        get: operations["get-me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update current user preferences
+         * @description Updates preferred language (es-419 or en-US), default currency, default city, or display name.
+         */
+        patch: operations["update-me"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ErrorDetail: {
+            /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
+            location?: string;
+            /** @description Error message text */
+            message?: string;
+            /** @description The value at the given location */
+            value?: unknown;
+        };
+        ErrorModel: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ErrorModel.json
+             */
+            readonly $schema?: string;
+            /**
+             * @description A human-readable explanation specific to this occurrence of the problem.
+             * @example Property foo is required but is missing.
+             */
+            detail?: string;
+            /** @description Optional list of individual error details */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /**
+             * Format: uri
+             * @description A URI reference that identifies the specific occurrence of the problem.
+             * @example https://example.com/error-log/abc123
+             */
+            instance?: string;
+            /**
+             * Format: int64
+             * @description HTTP status code
+             * @example 400
+             */
+            status?: number;
+            /**
+             * @description A short, human-readable summary of the problem type. This value should not change between occurrences of the error.
+             * @example Bad Request
+             */
+            title?: string;
+            /**
+             * Format: uri
+             * @description A URI reference to human-readable documentation for the error.
+             * @default about:blank
+             * @example https://example.com/errors/example
+             */
+            type: string;
+        };
+        Profile: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/Profile.json
+             */
+            readonly $schema?: string;
+            /** @description User avatar URL */
+            avatar_url: string;
+            /** @description Clerk authentication subject ID */
+            clerk_user_id: string;
+            /**
+             * Format: date-time
+             * @description Account creation timestamp (UTC)
+             */
+            created_at: string;
+            /** @description Default city for map framing (default Caracas) */
+            default_city: string;
+            /** @description 3-letter ISO currency code (default USD) */
+            default_currency: string;
+            /** @description User display name */
+            display_name: string;
+            /** @description User email address */
+            email: string;
+            /** @description Internal user UUID */
+            id: string;
+            /**
+             * @description Bilingual UI locale (es-419 or en-US)
+             * @enum {string}
+             */
+            preferred_language: "es-419" | "en-US";
+            /**
+             * Format: date-time
+             * @description Last profile update timestamp (UTC)
+             */
+            updated_at: string;
+        };
         Report: {
             /**
              * Format: uri
@@ -48,6 +156,25 @@ export interface components {
             timestamp: string;
             /** @description Semantic version of the API */
             version: string;
+        };
+        UpdatePreferencesInput: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdatePreferencesInput.json
+             */
+            readonly $schema?: string;
+            /** @description Default city when GPS is unavailable (e.g. Caracas) */
+            default_city?: string;
+            /** @description Default 3-letter currency code (e.g. USD) */
+            default_currency?: string;
+            /** @description Optional updated display name */
+            display_name?: string;
+            /**
+             * @description Preferred language: es-419 or en-US
+             * @enum {string}
+             */
+            preferred_language?: "es-419" | "en-US";
         };
     };
     responses: never;
@@ -97,6 +224,68 @@ export interface operations {
                         /** @description Semantic version of the API */
                         version: string;
                     };
+                };
+            };
+        };
+    };
+    "get-me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePreferencesInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
                 };
             };
         };

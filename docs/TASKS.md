@@ -29,7 +29,7 @@
 
 - [x] **T2.1 — Core Database Schema, PostGIS Indexes & SQLC Layer** *(Depends on: Checkpoint 1)*
   - Migrations (`users`, `places`, `tags`, `place_tags`, `place_photos`, `lists`, `list_places`, `enrichment_jobs`), PostGIS GIST spatial index, `pg_trgm` fuzzy search index, seed curated EN/ES tags, SQLC generation.
-- [ ] **T2.2 — Clerk JWT Middleware & User Profile/Preferences API** *(Depends on: T2.1)*
+- [x] **T2.2 — Clerk JWT Middleware & User Profile/Preferences API** *(Depends on: T2.1)*
   - Clerk JWT verification middleware, lazy/JIT user provisioning, `GET/PATCH /v1/me` (preferred language `es-419`/`en-US`, default currency, default city).
 - [ ] **T2.3 — Places CRUD, 3-Layer Taxonomy & Custom User Tags API** *(Depends on: T2.2)*
   - Full CRUD for personal places (`been_there` / `want_to_go` / `is_favorite`, price tier, avg spend, verdict, notes, opening hours, external links) + curated & custom user tags CRUD with strict per-user ownership isolation.

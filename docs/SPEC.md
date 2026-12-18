@@ -29,13 +29,15 @@ When deciding where to hang out with friends (e.g., bars, nightclubs, restaurant
    - **iOS App Tracking Transparency (ATT):** Requested politely on iOS for Unity LevelPlay ad compliance.
 3. **Authentication Gate:** Transitions smoothly into **Clerk** Sign In / Sign Up (**Google OAuth**, **Sign in with Apple** [mandatory for iOS App Store], and **Email + Password**). Account is mandatory.
 
-### 2.2 City-Aware Interactive Map (Apple Maps + Airbnb Feel)
+### 2.2 City-Aware Interactive Map (ExpoKit Pro Map → Explore)
 - **Auto City Framing:** On open, uses GPS to identify the user's current city and frame the map there. Users can pan/zoom to any city worldwide at any time.
-- **Map Engines:** Native **Apple Maps on iOS** and **Google Maps on Android** (`react-native-maps`).
+- **Map implementation** — Build on [ExpoKit Pro Map → Explore](https://expokit.in/docs/components/map). Adapt the Explore example from the Code tab using `MapView`, `MapMarker` and `MapClusters`. Explore names the example, not a `variant` prop. Reuse this map for place picking. Google Places and shared Google Maps links remain capture inputs.
+- **Viewport search** — Convert the settled camera (`onCameraChange`, center in longitude/latitude order), zoom and layout to geographic bounds for the Phase 2 search API. Ignore stale responses. Keep manual city selection available if GPS fails or permission is denied.
+- **Tiles** — Verify production usage rights, attribution and cost for the selected raster tiles before rollout. Keep provider credits visible at every sheet position and show a usable results list if tiles fail.
 - **Dynamic Photo Pins & Clustering:**
   - Zoomed in / low pin density -> Airbnb-style rounded **photo cards** on the map with distinct styling for `Been There` vs. `Want to Go` and verdict badge.
   - Zoomed out / high pin density -> smooth animated **cluster bubbles** showing count, expanding cleanly on tap.
-- **Frosted-Glass Bottom Sheet:** Apple Maps-inspired 3-detent draggable sheet (`@gorhom/bottom-sheet` + `expo-blur`) displaying matching places in a swipeable card list synchronized with map pins + subtle haptic feedback (`expo-haptics`).
+- **Frosted-Glass Bottom Sheet:** Three-detent draggable sheet with an ExpoKit Glass surface displaying matching places in a swipeable card list synchronized with map pins + subtle haptic feedback (`expo-haptics`).
 
 ### 2.3 Three-Layer Taxonomy + Custom User Tags
 Every place supports rich multi-dimensional filtering (solving *"a nightclub that also has pool and burgers"*):
@@ -72,7 +74,7 @@ Every place supports rich multi-dimensional filtering (solving *"a nightclub tha
 - Integrated via `unity-levelplay-mediation` in Expo Development Builds.
 - **Banner-only** for MVP, rendered through a single reusable `AdBannerSlot` component:
   - Gracefully collapses when offline or on no-fill (zero blank gaps).
-  - Strictly placed outside Apple Maps / Google Maps attribution zones to comply with Maps & Ad network policies.
+  - Strictly placed outside tile provider attribution zones to comply with Maps & Ad network policies.
   - Compliant with iOS ATT (`expo-tracking-transparency`), `SKAdNetworkItems`, Apple Privacy Manifest, and Android `AD_ID`.
 
 ### 2.8 Internationalization (i18n)
@@ -83,7 +85,8 @@ Every place supports rich multi-dimensional filtering (solving *"a nightclub tha
 
 ## 3. Design System & Single-Variable Brand Theme
 
-- **Aesthetic:** Warm editorial terracotta/amber (Airbnb warmth) combined with translucent frosted-glass panels and fluid sheet physics (Apple Maps craft). Light & Dark mode supported from Day 1.
+- **ExpoKit Pro first** — Start every screen, navigation element and control with [ExpoKit](https://expokit.in). Adapt its local TypeScript components and compose missing patterns from kit primitives. Feed `KitProvider` from the existing Unistyles theme so color mode and brand stay in sync. Keep colocated styles and bilingual labels throughout.
+- **Apple-inspired Liquid Glass** — Use ExpoKit Glass for tabs, floating controls, cards and sheets. Keep photography crisp and text legible over busy maps. Use native Liquid Glass where supported, Android blur via `GlassProvider` and `GlassBackdrop` where available, and frosted or opaque surfaces when blur is unavailable or transparency is reduced. Support light and dark modes.
 - **One-Variable Accent Switching (`apps/mobile/src/theme/brandPalette.ts`):**
   - Changing **`ACTIVE_BRAND_PRESET`** (e.g., `'terracotta' | 'amber' | 'violet' | 'emerald' | 'cobalt'` or a custom brand palette entry) updates every brand accent across the entire app automatically: primary buttons, active chips, map pin halos, route indicators, focus rings, gradients, and dark-mode luminance-adapted variants.
   - Components **never** reference raw brand hex codes — only semantic Unistyles theme tokens (`theme.colors.brand.primary`, `brand.soft`, `brand.onPrimary`, `brand.halo`, etc.).
@@ -94,8 +97,8 @@ Every place supports rich multi-dimensional filtering (solving *"a nightclub tha
 ## 4. System Architecture & Tech Stack
 
 ### 4.1 Monorepo Layout (Web-Ready)
-- `apps/mobile/` — Expo (Dev Builds / Prebuild), React Native New Architecture, Expo Router, TypeScript strict, `react-native-unistyles` v3 (`*.styles.ts`), TanStack Query v5 + MMKV persistence, Zustand, `i18next`, `react-native-maps`, Unity LevelPlay.
-- `apps/web/` *(future)* — Plugs directly into `packages/api-client/` and Clerk auth.
+- `apps/mobile/` — Expo (Dev Builds / Prebuild), React Native New Architecture, Expo Router, TypeScript strict, `react-native-unistyles` v3 (`*.styles.ts`), TanStack Query v5 + MMKV persistence, Zustand, `i18next`, ExpoKit Pro Glass and Map → Explore, Unity LevelPlay.
+- `apps/web/` *(future)* — Apply the same ExpoKit Glass design with web backdrop blur and a readable opaque fallback. Reuse compatible kit components. Plugs directly into `packages/api-client/` and Clerk auth.
 - `backend/` — Go Modular Monolith (Clean/Hexagonal + lightweight DDD):
   - `cmd/api/` — HTTP server (`chi` + `Huma v2` OpenAPI 3.1).
   - `cmd/openapi/` — Exports deterministic OpenAPI 3.1 schema to `packages/api-client/openapi.json`.

@@ -35,7 +35,7 @@ DEFINE -> PLAN -> BUILD -> VERIFY -> REVIEW -> SHIP
 ## 3. Architecture Invariants (Do Not Violate)
 
 - **Backend (`backend/`):** Go Modular Monolith (Clean/Hexagonal + pragmatic DDD), `chi` + `Huma v2` (OpenAPI 3.1 source of truth), **PostgreSQL + PostGIS + `pg_trgm`**, **SQLC** (never use an ORM), **goose** migrations, **Redis** cache, **River** async jobs, **Clerk** auth (no Resend), S3 interface (**RustFS** local / **Cloudflare R2** prod). No MongoDB, no Kafka, no microservices.
-- **Mobile (`apps/mobile/`):** Expo (Dev Builds) + React Native New Arch + Expo Router + TypeScript strict + **`react-native-unistyles` v3** with colocated `*.styles.ts` files (never TailwindCSS, never `.scss`).
+- **Mobile (`apps/mobile/`):** Expo (Dev Builds) + React Native New Arch + Expo Router + TypeScript strict + ExpoKit Pro (primary UI kit, Glass surfaces, Map → Explore) + **`react-native-unistyles` v3** with colocated `*.styles.ts` files (never TailwindCSS, never `.scss`).
 - **Single-Variable Brand Palette:** Never hardcode brand accent hex colors in components or styles. Always read semantic tokens from the Unistyles theme derived from `ACTIVE_BRAND_PRESET` in `apps/mobile/src/theme/brandPalette.ts`.
 - **Shared Contract (`packages/api-client/`):** Always regenerate TypeScript types from `backend/cmd/openapi` whenever any HTTP endpoint or schema changes.
 - **Bilingual i18n:** Zero hardcoded user-facing copy in mobile UI — every string lives in `en-US` and `es-419` locale files.

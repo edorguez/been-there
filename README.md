@@ -18,7 +18,7 @@
 ```text
 been-there/
 ├── apps/
-│   └── mobile/          # Expo (Dev Builds) + React Native + Unistyles v3 + Reanimated
+│   └── mobile/          # Expo (Dev Builds) + React Native + Unistyles v3 (Phase 3 adds ExpoKit Pro Glass and Map → Explore)
 ├── backend/             # Go Modular Monolith (chi + Huma v2 OpenAPI + SQLC + PostGIS + Redis)
 ├── packages/
 │   └── api-client/      # Auto-generated TypeScript SDK from Go OpenAPI 3.1 (shared with future apps/web)

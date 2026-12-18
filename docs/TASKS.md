@@ -44,16 +44,20 @@
 ## Phase 3 — Onboarding, Interactive Map & Signature Mobile UI
 **Branch:** `feat/phase-3-mobile-core` | **Checkpoint PR:** `#3`
 
-- [ ] **T3.1 — Expo Router Navigation, Unistyles Design System & Motion Primitives** *(Depends on: Checkpoint 2)*
-  - Wire Expo Router (`app/_layout.tsx`, tabs/modals), tactile buttons, frosted glass cards/sheets (`expo-blur`), animated filter chips, bottom sheet shell, skeleton shimmers, haptics helper, Light/Dark + single-variable brand palette showcase.
+- [ ] **T3.1 — Expo Router, ExpoKit Pro Glass & Unistyles Theme Integration** *(Depends on: Checkpoint 2)*
+  - In `apps/mobile`, authenticate the ExpoKit CLI locally, add Glass and Map, and verify the Explore demo runs on iOS and Android development builds. Check [Pro terms](https://expokit.in/terms) before publishing source in this public MIT repository. Keep credentials private and document reproducible CI setup.
+  - Wrap Expo Router in `KitProvider` driven by Unistyles. Build tabs, modals, buttons, cards, chips, sheets, loading states and haptics with ExpoKit. Carry this system through onboarding, auth and all later screens.
+  - Verify brand switching, English and Spanish labels, light/dark contrast, reduced transparency and Glass fallbacks on both platforms.
 - [ ] **T3.2 — Animated First-Launch Onboarding, Permissions & Clerk Auth** *(Depends on: T3.1)*
   - Multi-step animated onboarding slides -> contextual Location + iOS ATT permission step -> Clerk Login/Sign Up (Google, Apple, Email) -> persisted onboarding flag.
-- [ ] **T3.3 — City-Aware Map, Airbnb Photo Pins & Smooth Clustering** *(Depends on: T3.2)*
-  - GPS city framing (`react-native-maps`: Apple Maps iOS / Google Maps Android), custom animated photo pins (`Been There` vs `Want to Go`), dynamic zoom clustering (`supercluster`), pin focus animations.
+- [ ] **T3.3 — ExpoKit Map → Explore, Photo Pins & Smooth Clustering** *(Depends on: T3.2)*
+  - Adapt the [ExpoKit Pro Map → Explore](https://expokit.in/docs/components/map) example. Frame the GPS city or offer manual selection with Caracas as the default. Connect camera changes to T2.4 viewport search via the shared client.
+  - Use `MapMarker` for animated photo pins with status, verdict and focus states. Use `MapClusters` for counts and tap-to-expand behavior.
+  - Test denied GPS, rapid pans with out-of-order results, coordinate ordering, dense clusters, empty results and tile outages. Validate tile terms, cost and attribution.
 - [ ] **T3.4 — Frosted-Glass Bottom Sheet & Rich Place Detail Screen** *(Depends on: T3.3)*
-  - 3-detent Apple Maps bottom sheet synced with visible pins, swipeable cards, rich Place Detail view (photo carousel, price, verdict, hours, tags, menu, external links, visit log).
+  - Three-detent ExpoKit Glass sheet with two-way pin/card selection and camera insets that keep focused places visible, swipeable cards, rich Place Detail view (photo carousel, price, verdict, hours, tags, menu, external links, visit log).
 - [ ] **T3.5 — Multi-Filter Search, Unity LevelPlay Banner & Live EN/ES Switcher** *(Depends on: T3.4)*
-  - Full filter sheet (Category, Activities, Custom Tags, Budget slider, Status, Open Now), Settings screen with live `es-419` / `en-US` toggle & Dark/Light mode, policy-compliant `AdBannerSlot` (Unity LevelPlay).
+  - Full filter sheet (Category, Activities, Custom Tags, Budget slider, Status, Open Now), Settings screen with live `es-419` / `en-US` toggle & Dark/Light mode, policy-compliant `AdBannerSlot` (Unity LevelPlay). Verify tile credits remain visible at all three sheet positions with and without ads.
 - [ ] **🛑 HUMAN CHECKPOINT 3:** Open Checkpoint 3 PR, confirm CI passes, pause for human review & merge.
 
 ---
@@ -62,7 +66,7 @@
 **Branch:** `feat/phase-4-smart-capture` | **Checkpoint PR:** `#4`
 
 - [ ] **T4.1 — 5-Second GPS "I'm Here" & Manual Place Create/Edit Flow** *(Depends on: Checkpoint 3)*
-  - One-tap GPS pin drop, interactive map picker, photo gallery/camera upload via presigned R2/MinIO URL, custom tag creation inline.
+  - One-tap GPS pin drop, picker using the T3.3 ExpoKit map, photo gallery/camera upload via presigned R2/MinIO URL, custom tag creation inline.
 - [ ] **T4.2 — Google Maps Search & OS Share Sheet Auto-Fill** *(Depends on: T4.1)*
   - Backend Google Places API (New) proxy with Redis caching (minimizing API cost), share-link URL resolver, fallback Google photo import, mobile search-to-prefill & Share Sheet deep link.
 - [ ] **T4.3 — AI Instagram Screenshot & Menu Parser (Gemini Vision)** *(Depends on: T4.1)*

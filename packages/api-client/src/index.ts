@@ -3,6 +3,13 @@ import type { paths, components } from "./schema";
 
 export type { paths, components };
 export type HealthReport = components["schemas"]["Report"];
+export type UserProfile = components["schemas"]["Profile"];
+export type Tag = components["schemas"]["Tag"];
+export type Place = components["schemas"]["Place"];
+export type PlacePhoto = components["schemas"]["PlacePhoto"];
+export type List = components["schemas"]["List"];
+export type ListDetail = components["schemas"]["ListDetail"];
+export type PresignedPutResult = components["schemas"]["PresignedPutResult"];
 
 export interface ApiClientOptions {
   baseUrl: string;

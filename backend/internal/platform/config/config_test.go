@@ -68,7 +68,7 @@ func TestLoad_ProductionRequiresSecrets(t *testing.T) {
 	t.Setenv("APP_ENV", "production")
 	t.Setenv("DATABASE_URL", "")
 	t.Setenv("REDIS_URL", "")
-	t.Setenv("CLERK_SECRET_KEY", "")
+	t.Setenv("CLERK_PEM_PUBLIC_KEY", "")
 
 	if _, err := config.Load(); err == nil {
 		t.Fatal("expected error in production when DATABASE_URL is missing")
@@ -81,10 +81,10 @@ func TestLoad_ProductionRequiresSecrets(t *testing.T) {
 
 	t.Setenv("REDIS_URL", "redis://localhost:6379/0")
 	if _, err := config.Load(); err == nil {
-		t.Fatal("expected error in production when CLERK_SECRET_KEY is missing")
+		t.Fatal("expected error in production when CLERK_PEM_PUBLIC_KEY is missing")
 	}
 
-	t.Setenv("CLERK_SECRET_KEY", "sk_live_test")
+	t.Setenv("CLERK_PEM_PUBLIC_KEY", "-----BEGIN PUBLIC KEY-----\ntest\n-----END PUBLIC KEY-----")
 	cfg, err := config.Load()
 	if err != nil {
 		t.Fatalf("expected valid production config, got %v", err)

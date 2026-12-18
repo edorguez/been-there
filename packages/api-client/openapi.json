@@ -1,6 +1,1202 @@
 {
   "components": {
     "schemas": {
+      "AddPhotoInput": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/AddPhotoInput.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "caption": {
+            "description": "Optional caption",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "kind": {
+            "description": "Photo kind: place (default) or menu",
+            "enum": [
+              "",
+              "place",
+              "menu"
+            ],
+            "type": "string"
+          },
+          "object_key": {
+            "description": "Optional S3 object key returned by POST /v1/media/presign",
+            "maxLength": 300,
+            "type": "string"
+          },
+          "sort_order": {
+            "description": "Display order",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "url": {
+            "description": "Public photo URL (auto-resolved from object_key when omitted)",
+            "maxLength": 1000,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AddPlaceToListRequestBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/AddPlaceToListRequestBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "place_id": {
+            "description": "Place UUID to add to the collection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "place_id"
+        ],
+        "type": "object"
+      },
+      "CreateCustomTagInput": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/CreateCustomTagInput.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "icon": {
+            "description": "Optional emoji icon (defaults to 🏷️)",
+            "maxLength": 16,
+            "type": "string"
+          },
+          "label_en": {
+            "description": "English label (or single label copied to both locales)",
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string"
+          },
+          "label_es": {
+            "description": "Optional Spanish label (defaults to label_en if omitted)",
+            "maxLength": 60,
+            "type": "string"
+          },
+          "slug": {
+            "description": "Optional custom slug (auto-generated from label if omitted)",
+            "maxLength": 60,
+            "type": "string"
+          }
+        },
+        "required": [
+          "label_en"
+        ],
+        "type": "object"
+      },
+      "CreateListInput": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/CreateListInput.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "description": {
+            "description": "Optional description",
+            "maxLength": 400,
+            "type": "string"
+          },
+          "emoji": {
+            "description": "Optional emoji icon (defaults to 📍)",
+            "maxLength": 16,
+            "type": "string"
+          },
+          "name": {
+            "description": "Collection name",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "CreatePlaceInput": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/CreatePlaceInput.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "address": {
+            "description": "Street address",
+            "maxLength": 250,
+            "type": "string"
+          },
+          "avg_price_per_person": {
+            "description": "Average spend per person",
+            "format": "double",
+            "minimum": 0,
+            "type": "number"
+          },
+          "city": {
+            "description": "City name (defaults to Caracas)",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency code (defaults to USD)",
+            "maxLength": 3,
+            "type": "string"
+          },
+          "external_links": {
+            "$ref": "#/components/schemas/ExternalLinks",
+            "description": "External links"
+          },
+          "google_place_id": {
+            "description": "Google Place ID",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "is_favorite": {
+            "description": "Mark as favorite",
+            "type": "boolean"
+          },
+          "last_visited_at": {
+            "description": "Last visited timestamp",
+            "format": "date-time",
+            "type": "string"
+          },
+          "latitude": {
+            "description": "WGS84 latitude",
+            "format": "double",
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number"
+          },
+          "longitude": {
+            "description": "WGS84 longitude",
+            "format": "double",
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number"
+          },
+          "menu_url": {
+            "description": "Menu URL",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "name": {
+            "description": "Venue name",
+            "maxLength": 140,
+            "minLength": 1,
+            "type": "string"
+          },
+          "neighborhood": {
+            "description": "Neighborhood / zona",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "notes": {
+            "description": "Personal notes",
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "opening_hours": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "description": "Weekly opening hours by day (mon..sun)",
+            "type": "object"
+          },
+          "price_tier": {
+            "description": "Price tier 1..4",
+            "format": "int32",
+            "maximum": 4,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "primary_category": {
+            "description": "Layer 1 primary category",
+            "enum": [
+              "bar",
+              "nightclub",
+              "restaurant",
+              "fast_food",
+              "cafe",
+              "cinema",
+              "entertainment",
+              "live_music",
+              "outdoors",
+              "other"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "description": "been_there or want_to_go (defaults to want_to_go)",
+            "enum": [
+              "been_there",
+              "want_to_go"
+            ],
+            "type": "string"
+          },
+          "tag_slugs": {
+            "description": "Slugs of curated or custom tags to attach",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "verdict": {
+            "description": "Personal verdict: must_return, solid, or skip",
+            "type": "string"
+          },
+          "visit_count": {
+            "description": "Number of visits",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "latitude",
+          "longitude",
+          "primary_category"
+        ],
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "description": "Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id'",
+            "type": "string"
+          },
+          "message": {
+            "description": "Error message text",
+            "type": "string"
+          },
+          "value": {
+            "description": "The value at the given location"
+          }
+        },
+        "type": "object"
+      },
+      "ErrorModel": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/ErrorModel.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "detail": {
+            "description": "A human-readable explanation specific to this occurrence of the problem.",
+            "examples": [
+              "Property foo is required but is missing."
+            ],
+            "type": "string"
+          },
+          "errors": {
+            "description": "Optional list of individual error details",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "instance": {
+            "description": "A URI reference that identifies the specific occurrence of the problem.",
+            "examples": [
+              "https://example.com/error-log/abc123"
+            ],
+            "format": "uri",
+            "type": "string"
+          },
+          "status": {
+            "description": "HTTP status code",
+            "examples": [
+              400
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "description": "A short, human-readable summary of the problem type. This value should not change between occurrences of the error.",
+            "examples": [
+              "Bad Request"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "default": "about:blank",
+            "description": "A URI reference to human-readable documentation for the error.",
+            "examples": [
+              "https://example.com/errors/example"
+            ],
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ExternalLinks": {
+        "additionalProperties": false,
+        "properties": {
+          "google_maps_url": {
+            "description": "Google Maps link",
+            "type": "string"
+          },
+          "instagram_handle": {
+            "description": "Instagram handle (e.g. @venue)",
+            "type": "string"
+          },
+          "phone": {
+            "description": "Phone number",
+            "type": "string"
+          },
+          "website": {
+            "description": "Official website URL",
+            "type": "string"
+          },
+          "whatsapp": {
+            "description": "WhatsApp contact number or link",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "List": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/List.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Creation timestamp",
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "description": "Optional collection description",
+            "type": "string"
+          },
+          "emoji": {
+            "description": "Collection emoji icon",
+            "type": "string"
+          },
+          "id": {
+            "description": "List UUID",
+            "type": "string"
+          },
+          "name": {
+            "description": "Collection name",
+            "type": "string"
+          },
+          "place_count": {
+            "description": "Number of places in this list",
+            "format": "int32",
+            "type": "integer"
+          },
+          "updated_at": {
+            "description": "Last update timestamp",
+            "format": "date-time",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "Owner user UUID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "name",
+          "description",
+          "emoji",
+          "place_count",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "ListDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/ListDetail.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Creation timestamp",
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "description": "Optional collection description",
+            "type": "string"
+          },
+          "emoji": {
+            "description": "Collection emoji icon",
+            "type": "string"
+          },
+          "id": {
+            "description": "List UUID",
+            "type": "string"
+          },
+          "name": {
+            "description": "Collection name",
+            "type": "string"
+          },
+          "place_count": {
+            "description": "Number of places in this list",
+            "format": "int32",
+            "type": "integer"
+          },
+          "places": {
+            "description": "Places saved inside this collection",
+            "items": {
+              "$ref": "#/components/schemas/ListPlaceSummary"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "description": "Last update timestamp",
+            "format": "date-time",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "Owner user UUID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "places",
+          "id",
+          "user_id",
+          "name",
+          "description",
+          "emoji",
+          "place_count",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "ListListsOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/ListListsOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "items": {
+            "description": "Personal collections owned by the authenticated user",
+            "items": {
+              "$ref": "#/components/schemas/List"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "ListPlaceSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "added_at": {
+            "description": "Timestamp when place was added to the list",
+            "format": "date-time",
+            "type": "string"
+          },
+          "avg_price_per_person": {
+            "description": "Average spend per person",
+            "format": "double",
+            "type": "number"
+          },
+          "city": {
+            "description": "City",
+            "type": "string"
+          },
+          "currency": {
+            "description": "3-letter currency code",
+            "type": "string"
+          },
+          "id": {
+            "description": "Place UUID",
+            "type": "string"
+          },
+          "is_favorite": {
+            "description": "Favorite flag",
+            "type": "boolean"
+          },
+          "latitude": {
+            "description": "Latitude",
+            "format": "double",
+            "type": "number"
+          },
+          "longitude": {
+            "description": "Longitude",
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "description": "Venue name",
+            "type": "string"
+          },
+          "neighborhood": {
+            "description": "Neighborhood / zona",
+            "type": "string"
+          },
+          "price_tier": {
+            "description": "Price tier 1..4",
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": "integer"
+          },
+          "primary_category": {
+            "description": "Primary category",
+            "type": "string"
+          },
+          "status": {
+            "description": "been_there or want_to_go",
+            "type": "string"
+          },
+          "verdict": {
+            "description": "Personal verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "is_favorite",
+          "latitude",
+          "longitude",
+          "city",
+          "neighborhood",
+          "primary_category",
+          "currency",
+          "added_at"
+        ],
+        "type": "object"
+      },
+      "ListPlacesOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/ListPlacesOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "items": {
+            "description": "Matching personal places",
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "limit": {
+            "description": "Page size applied",
+            "format": "int32",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Pagination offset applied",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      },
+      "ListTagsOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/ListTagsOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "items": {
+            "description": "Curated and personal custom tags available to the user",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Place": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/Place.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "address": {
+            "description": "Street address",
+            "type": "string"
+          },
+          "avg_price_per_person": {
+            "description": "Estimated average spend per person",
+            "format": "double",
+            "type": "number"
+          },
+          "city": {
+            "description": "City name (e.g. Caracas)",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Creation timestamp (UTC)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "description": "3-letter currency code (default USD)",
+            "type": "string"
+          },
+          "distance_meters": {
+            "description": "Distance in meters from query coordinates when near_lat/near_lng are provided",
+            "format": "double",
+            "type": "number"
+          },
+          "external_links": {
+            "$ref": "#/components/schemas/ExternalLinks",
+            "description": "External links (Google Maps, Instagram, WhatsApp, phone, website)"
+          },
+          "google_place_id": {
+            "description": "Optional Google Places ID",
+            "type": "string"
+          },
+          "id": {
+            "description": "Place UUID",
+            "type": "string"
+          },
+          "is_favorite": {
+            "description": "Highlighted favorite flag",
+            "type": "boolean"
+          },
+          "is_open_now": {
+            "description": "Computed live open status when opening_hours are present",
+            "type": "boolean"
+          },
+          "last_visited_at": {
+            "description": "Timestamp of most recent visit",
+            "format": "date-time",
+            "type": "string"
+          },
+          "latitude": {
+            "description": "WGS84 latitude (-90 to 90)",
+            "format": "double",
+            "type": "number"
+          },
+          "longitude": {
+            "description": "WGS84 longitude (-180 to 180)",
+            "format": "double",
+            "type": "number"
+          },
+          "menu_photos": {
+            "description": "Menu photos",
+            "items": {
+              "$ref": "#/components/schemas/PlacePhoto"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "menu_url": {
+            "description": "External digital menu URL",
+            "type": "string"
+          },
+          "name": {
+            "description": "Venue name",
+            "type": "string"
+          },
+          "neighborhood": {
+            "description": "Neighborhood / zona (e.g. Las Mercedes, Chacao)",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Personal notes and recommendations",
+            "type": "string"
+          },
+          "opening_hours": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "description": "Weekly opening hours by day (mon..sun)",
+            "type": "object"
+          },
+          "photos": {
+            "description": "Venue photos",
+            "items": {
+              "$ref": "#/components/schemas/PlacePhoto"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "price_tier": {
+            "description": "Price tier 1 ($) to 4 ($$$$)",
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": "integer"
+          },
+          "primary_category": {
+            "description": "Layer 1 primary category",
+            "enum": [
+              "bar",
+              "nightclub",
+              "restaurant",
+              "fast_food",
+              "cafe",
+              "cinema",
+              "entertainment",
+              "live_music",
+              "outdoors",
+              "other"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "description": "Personal status: been_there or want_to_go",
+            "enum": [
+              "been_there",
+              "want_to_go"
+            ],
+            "type": "string"
+          },
+          "tags": {
+            "description": "Attached Layer 2 activities, Layer 3 attributes, and custom tags",
+            "items": {
+              "$ref": "#/components/schemas/PlaceTag"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "description": "Last update timestamp (UTC)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "Owner user UUID",
+            "type": "string"
+          },
+          "verdict": {
+            "description": "Personal verdict: must_return, solid, or skip",
+            "type": "string"
+          },
+          "visit_count": {
+            "description": "Number of times visited",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "name",
+          "status",
+          "is_favorite",
+          "latitude",
+          "longitude",
+          "city",
+          "neighborhood",
+          "address",
+          "primary_category",
+          "tags",
+          "currency",
+          "notes",
+          "visit_count",
+          "opening_hours",
+          "menu_url",
+          "external_links",
+          "google_place_id",
+          "photos",
+          "menu_photos",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "PlacePhoto": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/PlacePhoto.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "caption": {
+            "description": "Optional photo caption",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Upload timestamp (UTC)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Photo UUID",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Photo kind: place or menu",
+            "enum": [
+              "place",
+              "menu"
+            ],
+            "type": "string"
+          },
+          "object_key": {
+            "description": "S3 object key in RustFS/Cloudflare R2 (empty for external URLs)",
+            "type": "string"
+          },
+          "place_id": {
+            "description": "Parent place UUID",
+            "type": "string"
+          },
+          "sort_order": {
+            "description": "Display sort order",
+            "format": "int32",
+            "type": "integer"
+          },
+          "url": {
+            "description": "Public photo URL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "place_id",
+          "object_key",
+          "url",
+          "kind",
+          "caption",
+          "sort_order",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "PlaceTag": {
+        "additionalProperties": false,
+        "properties": {
+          "icon": {
+            "description": "Emoji icon",
+            "type": "string"
+          },
+          "id": {
+            "description": "Tag UUID",
+            "type": "string"
+          },
+          "is_curated": {
+            "description": "Whether this tag is a built-in curated tag",
+            "type": "boolean"
+          },
+          "label_en": {
+            "description": "English label",
+            "type": "string"
+          },
+          "label_es": {
+            "description": "Spanish (LATAM) label",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Normalized tag slug",
+            "type": "string"
+          },
+          "tag_group": {
+            "description": "Taxonomy group",
+            "enum": [
+              "activity",
+              "attribute",
+              "custom"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "tag_group",
+          "label_en",
+          "label_es",
+          "icon",
+          "is_curated"
+        ],
+        "type": "object"
+      },
+      "PresignUploadInput": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/PresignUploadInput.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "content_length": {
+            "description": "Exact upload size in bytes (max 10 MB)",
+            "format": "int64",
+            "maximum": 10485760,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "content_type": {
+            "description": "MIME type of the image to upload",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "image/heic",
+              "image/heif"
+            ],
+            "type": "string"
+          },
+          "kind": {
+            "description": "Upload category: place, menu, or screenshot",
+            "enum": [
+              "place",
+              "menu",
+              "screenshot"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "content_type",
+          "content_length",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "PresignedPutResult": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/PresignedPutResult.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "object_key": {
+            "type": "string"
+          },
+          "public_url": {
+            "type": "string"
+          },
+          "upload_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "upload_url",
+          "object_key",
+          "public_url",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "Profile": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/Profile.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "avatar_url": {
+            "description": "User avatar URL",
+            "type": "string"
+          },
+          "clerk_user_id": {
+            "description": "Clerk authentication subject ID",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Account creation timestamp (UTC)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "default_city": {
+            "description": "Default city for map framing (default Caracas)",
+            "type": "string"
+          },
+          "default_currency": {
+            "description": "3-letter ISO currency code (default USD)",
+            "type": "string"
+          },
+          "display_name": {
+            "description": "User display name",
+            "type": "string"
+          },
+          "email": {
+            "description": "User email address",
+            "type": "string"
+          },
+          "id": {
+            "description": "Internal user UUID",
+            "type": "string"
+          },
+          "preferred_language": {
+            "description": "Bilingual UI locale (es-419 or en-US)",
+            "enum": [
+              "es-419",
+              "en-US"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "Last profile update timestamp (UTC)",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "clerk_user_id",
+          "email",
+          "display_name",
+          "avatar_url",
+          "preferred_language",
+          "default_currency",
+          "default_city",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
       "Report": {
         "additionalProperties": false,
         "properties": {
@@ -41,6 +1237,332 @@
           "dependencies"
         ],
         "type": "object"
+      },
+      "Tag": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/Tag.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Creation timestamp (UTC)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "icon": {
+            "description": "Emoji or icon identifier",
+            "type": "string"
+          },
+          "id": {
+            "description": "Tag UUID",
+            "type": "string"
+          },
+          "is_curated": {
+            "description": "True for built-in curated tags, false for custom user tags",
+            "type": "boolean"
+          },
+          "label_en": {
+            "description": "English display label",
+            "type": "string"
+          },
+          "label_es": {
+            "description": "Spanish (LATAM) display label",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Normalized snake_case tag identifier (e.g. pool, las_mercedes_crew)",
+            "type": "string"
+          },
+          "tag_group": {
+            "description": "Taxonomy layer: activity, attribute, or custom",
+            "enum": [
+              "activity",
+              "attribute",
+              "custom"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "tag_group",
+          "label_en",
+          "label_es",
+          "icon",
+          "is_curated",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "UpdateCustomTagInput": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/UpdateCustomTagInput.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "icon": {
+            "description": "Optional updated emoji icon",
+            "maxLength": 16,
+            "type": "string"
+          },
+          "label_en": {
+            "description": "Optional updated English label",
+            "maxLength": 60,
+            "type": "string"
+          },
+          "label_es": {
+            "description": "Optional updated Spanish label",
+            "maxLength": 60,
+            "type": "string"
+          },
+          "slug": {
+            "description": "Optional updated slug",
+            "maxLength": 60,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateListInput": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/UpdateListInput.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "description": {
+            "description": "Updated description",
+            "maxLength": 400,
+            "type": "string"
+          },
+          "emoji": {
+            "description": "Updated emoji icon",
+            "maxLength": 16,
+            "type": "string"
+          },
+          "name": {
+            "description": "Updated collection name",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdatePlaceInput": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/UpdatePlaceInput.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "address": {
+            "description": "Updated address",
+            "maxLength": 250,
+            "type": "string"
+          },
+          "avg_price_per_person": {
+            "description": "Updated average price per person",
+            "format": "double",
+            "minimum": 0,
+            "type": "number"
+          },
+          "city": {
+            "description": "Updated city",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "currency": {
+            "description": "Updated 3-letter currency",
+            "maxLength": 3,
+            "type": "string"
+          },
+          "external_links": {
+            "$ref": "#/components/schemas/ExternalLinks",
+            "description": "Updated external links"
+          },
+          "google_place_id": {
+            "description": "Updated Google Place ID",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "is_favorite": {
+            "description": "Updated favorite flag",
+            "type": "boolean"
+          },
+          "last_visited_at": {
+            "description": "Updated last visited timestamp",
+            "format": "date-time",
+            "type": "string"
+          },
+          "latitude": {
+            "description": "Updated latitude",
+            "format": "double",
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number"
+          },
+          "longitude": {
+            "description": "Updated longitude",
+            "format": "double",
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number"
+          },
+          "menu_url": {
+            "description": "Updated menu URL",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "name": {
+            "description": "Updated venue name",
+            "maxLength": 140,
+            "type": "string"
+          },
+          "neighborhood": {
+            "description": "Updated neighborhood / zona",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "notes": {
+            "description": "Updated notes",
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "opening_hours": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "description": "Updated opening hours",
+            "type": "object"
+          },
+          "price_tier": {
+            "description": "Updated price tier 1..4",
+            "format": "int32",
+            "maximum": 4,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "primary_category": {
+            "description": "Updated primary category",
+            "enum": [
+              "bar",
+              "nightclub",
+              "restaurant",
+              "fast_food",
+              "cafe",
+              "cinema",
+              "entertainment",
+              "live_music",
+              "outdoors",
+              "other"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "description": "Updated status",
+            "enum": [
+              "been_there",
+              "want_to_go"
+            ],
+            "type": "string"
+          },
+          "tag_slugs": {
+            "description": "Replacement list of tag slugs",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "verdict": {
+            "description": "Updated verdict (must_return, solid, skip, or empty string to clear)",
+            "type": "string"
+          },
+          "visit_count": {
+            "description": "Updated visit count",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "UpdatePreferencesInput": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/UpdatePreferencesInput.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "default_city": {
+            "description": "Default city when GPS is unavailable (e.g. Caracas)",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "default_currency": {
+            "description": "Default 3-letter currency code (e.g. USD)",
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "display_name": {
+            "description": "Optional updated display name",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "preferred_language": {
+            "description": "Preferred language: es-419 or en-US",
+            "enum": [
+              "es-419",
+              "en-US"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "bearerFormat": "JWT",
+        "description": "Clerk session JWT passed as Authorization: Bearer \u003ctoken\u003e",
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
@@ -109,6 +1631,1248 @@
         "summary": "Check API and dependency health",
         "tags": [
           "Health"
+        ]
+      }
+    },
+    "/v1/lists": {
+      "get": {
+        "description": "Returns all personal lists/collections owned by the authenticated user along with place counts.",
+        "operationId": "list-lists",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListListsOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "List personal collections",
+        "tags": [
+          "Lists"
+        ]
+      },
+      "post": {
+        "description": "Creates a new personal collection (e.g. 'Friday Crew', 'Date Night').",
+        "operationId": "create-list",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateListInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Create a personal collection",
+        "tags": [
+          "Lists"
+        ]
+      }
+    },
+    "/v1/lists/{id}": {
+      "delete": {
+        "description": "Deletes a user-owned collection without deleting the places themselves.",
+        "operationId": "delete-list",
+        "parameters": [
+          {
+            "description": "List UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "List UUID",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Delete a personal collection",
+        "tags": [
+          "Lists"
+        ]
+      },
+      "get": {
+        "description": "Returns collection metadata and all user-owned places saved inside it.",
+        "operationId": "get-list",
+        "parameters": [
+          {
+            "description": "List UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "List UUID",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Get a personal collection with its places",
+        "tags": [
+          "Lists"
+        ]
+      },
+      "patch": {
+        "description": "Partially updates name, description, or emoji of a user-owned collection.",
+        "operationId": "update-list",
+        "parameters": [
+          {
+            "description": "List UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "List UUID",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateListInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Update a personal collection",
+        "tags": [
+          "Lists"
+        ]
+      }
+    },
+    "/v1/lists/{id}/places": {
+      "post": {
+        "description": "Idempotently adds a user-owned place to a user-owned collection.",
+        "operationId": "add-place-to-list",
+        "parameters": [
+          {
+            "description": "List UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "List UUID",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPlaceToListRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Add a place to a collection",
+        "tags": [
+          "Lists"
+        ]
+      }
+    },
+    "/v1/lists/{id}/places/{place_id}": {
+      "delete": {
+        "description": "Removes a place from a user-owned collection.",
+        "operationId": "remove-place-from-list",
+        "parameters": [
+          {
+            "description": "List UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "List UUID",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Place UUID to remove",
+            "in": "path",
+            "name": "place_id",
+            "required": true,
+            "schema": {
+              "description": "Place UUID to remove",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Remove a place from a collection",
+        "tags": [
+          "Lists"
+        ]
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "description": "Returns the authenticated user's profile and preferences, lazily provisioning the account on first Clerk sign-in.",
+        "operationId": "get-me",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Get current user profile and preferences",
+        "tags": [
+          "Users"
+        ]
+      },
+      "patch": {
+        "description": "Updates preferred language (es-419 or en-US), default currency, default city, or display name.",
+        "operationId": "update-me",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePreferencesInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Update current user preferences",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/v1/media/presign": {
+      "post": {
+        "description": "Issues a short-lived presigned PUT URL (RustFS locally, Cloudflare R2 in production) so mobile/web clients upload photos directly without routing bytes through the API.",
+        "operationId": "presign-media-upload",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignUploadInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignedPutResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Generate a direct S3 presigned upload URL",
+        "tags": [
+          "Media"
+        ]
+      }
+    },
+    "/v1/places": {
+      "get": {
+        "description": "Supports PostGIS viewport bounding-box, GPS radius proximity, city/zona, category, multi-tag (AND/OR), budget, status, live open-now, and pg_trgm fuzzy text search.",
+        "operationId": "list-places",
+        "parameters": [
+          {
+            "description": "Filter by status (been_there or want_to_go)",
+            "explode": false,
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "description": "Filter by status (been_there or want_to_go)",
+              "enum": [
+                "",
+                "been_there",
+                "want_to_go"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by favorite flag",
+            "explode": false,
+            "in": "query",
+            "name": "is_favorite",
+            "schema": {
+              "description": "Filter by favorite flag",
+              "enum": [
+                "",
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by city (case-insensitive)",
+            "explode": false,
+            "in": "query",
+            "name": "city",
+            "schema": {
+              "description": "Filter by city (case-insensitive)",
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by neighborhood / zona (case-insensitive)",
+            "explode": false,
+            "in": "query",
+            "name": "neighborhood",
+            "schema": {
+              "description": "Filter by neighborhood / zona (case-insensitive)",
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by primary category",
+            "explode": false,
+            "in": "query",
+            "name": "primary_category",
+            "schema": {
+              "description": "Filter by primary category",
+              "enum": [
+                "",
+                "bar",
+                "nightclub",
+                "restaurant",
+                "fast_food",
+                "cafe",
+                "cinema",
+                "entertainment",
+                "live_music",
+                "outdoors",
+                "other"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by personal verdict",
+            "explode": false,
+            "in": "query",
+            "name": "verdict",
+            "schema": {
+              "description": "Filter by personal verdict",
+              "enum": [
+                "",
+                "must_return",
+                "solid",
+                "skip"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum price tier (1..4)",
+            "explode": false,
+            "in": "query",
+            "name": "max_price_tier",
+            "schema": {
+              "description": "Maximum price tier (1..4)",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum average spend per person",
+            "explode": false,
+            "in": "query",
+            "name": "max_price_per_person",
+            "schema": {
+              "description": "Maximum average spend per person",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Viewport bounding-box south latitude",
+            "explode": false,
+            "in": "query",
+            "name": "min_lat",
+            "schema": {
+              "description": "Viewport bounding-box south latitude",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Viewport bounding-box north latitude",
+            "explode": false,
+            "in": "query",
+            "name": "max_lat",
+            "schema": {
+              "description": "Viewport bounding-box north latitude",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Viewport bounding-box west longitude",
+            "explode": false,
+            "in": "query",
+            "name": "min_lng",
+            "schema": {
+              "description": "Viewport bounding-box west longitude",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Viewport bounding-box east longitude",
+            "explode": false,
+            "in": "query",
+            "name": "max_lng",
+            "schema": {
+              "description": "Viewport bounding-box east longitude",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Reference latitude for distance sorting and radius filter",
+            "explode": false,
+            "in": "query",
+            "name": "near_lat",
+            "schema": {
+              "description": "Reference latitude for distance sorting and radius filter",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Reference longitude for distance sorting and radius filter",
+            "explode": false,
+            "in": "query",
+            "name": "near_lng",
+            "schema": {
+              "description": "Reference longitude for distance sorting and radius filter",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Search radius in meters around near_lat/near_lng (max 100000)",
+            "explode": false,
+            "in": "query",
+            "name": "radius_meters",
+            "schema": {
+              "description": "Search radius in meters around near_lat/near_lng (max 100000)",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Fuzzy search query matching venue name or neighborhood",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "description": "Fuzzy search query matching venue name or neighborhood",
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated tag slugs (e.g. pool,burgers)",
+            "explode": false,
+            "in": "query",
+            "name": "tags",
+            "schema": {
+              "description": "Comma-separated tag slugs (e.g. pool,burgers)",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Multi-tag matching mode: any (OR, default) or all (AND)",
+            "explode": false,
+            "in": "query",
+            "name": "tag_match",
+            "schema": {
+              "description": "Multi-tag matching mode: any (OR, default) or all (AND)",
+              "enum": [
+                "",
+                "any",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by live open-now status",
+            "explode": false,
+            "in": "query",
+            "name": "open_now",
+            "schema": {
+              "description": "Filter by live open-now status",
+              "enum": [
+                "",
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum places to return",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "description": "Maximum places to return",
+              "format": "int32",
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pagination offset",
+            "explode": false,
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "default": 0,
+              "description": "Pagination offset",
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPlacesOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Search and filter personal places",
+        "tags": [
+          "Places"
+        ]
+      },
+      "post": {
+        "description": "Saves a personal venue (been_there or want_to_go) with coordinates, 3-layer taxonomy tags, price tier, verdict, notes, opening hours, and external links.",
+        "operationId": "create-place",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePlaceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Place"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Create a personal place",
+        "tags": [
+          "Places"
+        ]
+      }
+    },
+    "/v1/places/{id}": {
+      "delete": {
+        "description": "Deletes a personal place owned by the authenticated user.",
+        "operationId": "delete-place",
+        "parameters": [
+          {
+            "description": "Place UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Place UUID",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Delete a personal place",
+        "tags": [
+          "Places"
+        ]
+      },
+      "get": {
+        "description": "Returns full details for a single venue owned by the authenticated user.",
+        "operationId": "get-place",
+        "parameters": [
+          {
+            "description": "Place UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Place UUID",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Place"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Get a personal place by ID",
+        "tags": [
+          "Places"
+        ]
+      },
+      "patch": {
+        "description": "Partially updates status, favorite flag, coordinates, taxonomy tags, price tier, verdict, notes, opening hours, or links for a user-owned place.",
+        "operationId": "update-place",
+        "parameters": [
+          {
+            "description": "Place UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Place UUID",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePlaceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Place"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Update a personal place",
+        "tags": [
+          "Places"
+        ]
+      }
+    },
+    "/v1/places/{id}/photos": {
+      "post": {
+        "description": "Attaches an uploaded S3 photo (or external Google photo URL) to a user-owned place.",
+        "operationId": "add-place-photo",
+        "parameters": [
+          {
+            "description": "Place UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Place UUID",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPhotoInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacePhoto"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Attach a photo or menu image to a place",
+        "tags": [
+          "Places"
+        ]
+      }
+    },
+    "/v1/places/{id}/photos/{photo_id}": {
+      "delete": {
+        "description": "Deletes a photo from a user-owned place and removes its underlying object from S3 storage if owned.",
+        "operationId": "delete-place-photo",
+        "parameters": [
+          {
+            "description": "Place UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Place UUID",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Photo UUID",
+            "in": "path",
+            "name": "photo_id",
+            "required": true,
+            "schema": {
+              "description": "Photo UUID",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Delete a place photo",
+        "tags": [
+          "Places"
+        ]
+      }
+    },
+    "/v1/tags": {
+      "get": {
+        "description": "Returns all seeded bilingual curated tags (activities and attributes) plus the authenticated user's custom tags.",
+        "operationId": "list-tags",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListTagsOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "List curated and custom user tags",
+        "tags": [
+          "Tags"
+        ]
+      },
+      "post": {
+        "description": "Creates a user-scoped custom tag (e.g. 'Las Mercedes Crew', 'Cheap Beers') isolated to the authenticated user.",
+        "operationId": "create-custom-tag",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomTagInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tag"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Create a personal custom tag",
+        "tags": [
+          "Tags"
+        ]
+      }
+    },
+    "/v1/tags/{id}": {
+      "delete": {
+        "description": "Deletes a custom tag owned by the authenticated user.",
+        "operationId": "delete-custom-tag",
+        "parameters": [
+          {
+            "description": "Custom tag UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Custom tag UUID",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Delete a personal custom tag",
+        "tags": [
+          "Tags"
+        ]
+      },
+      "patch": {
+        "description": "Updates label, slug, or icon of a custom tag owned by the authenticated user.",
+        "operationId": "update-custom-tag",
+        "parameters": [
+          {
+            "description": "Custom tag UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Custom tag UUID",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomTagInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tag"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Update a personal custom tag",
+        "tags": [
+          "Tags"
         ]
       }
     }

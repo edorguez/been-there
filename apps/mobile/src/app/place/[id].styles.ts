@@ -32,6 +32,10 @@ export const styles = StyleSheet.create((theme) => ({
     position: "absolute",
     left: theme.spacing.md,
   },
+  floatingEdit: {
+    position: "absolute",
+    right: theme.spacing.md,
+  },
   photoDots: {
     position: "absolute",
     bottom: theme.spacing.md,

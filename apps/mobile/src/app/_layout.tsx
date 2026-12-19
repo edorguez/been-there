@@ -72,6 +72,7 @@ function AppNavigationGate() {
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="place/[id]" />
+      <Stack.Screen name="place/editor" />
     </Stack>
   );
 }

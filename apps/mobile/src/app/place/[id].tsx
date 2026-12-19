@@ -174,6 +174,27 @@ export default function PlaceDetailScreen() {
               </Button>
             </View>
 
+            {place && (
+              <View
+                style={[
+                  styles.floatingEdit,
+                  { top: Math.max(insets.top, 12) + 8 },
+                ]}
+              >
+                <Button
+                  variant="elevated"
+                  size="sm"
+                  pill
+                  onPress={() => {
+                    void triggerSelectionHaptic();
+                    router.push(`/place/editor?id=${place.id}`);
+                  }}
+                >
+                  {t("placeDetail.edit")}
+                </Button>
+              </View>
+            )}
+
             {photos.length > 1 && (
               <View style={styles.photoDots}>
                 {photos.map((photo, idx) => (

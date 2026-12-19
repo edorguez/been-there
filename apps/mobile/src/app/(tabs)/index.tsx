@@ -257,6 +257,10 @@ export default function ExploreScreen() {
             void triggerImpactHaptic();
             setFilterSheetOpen(true);
           }}
+          onQuickAdd={() => {
+            void triggerImpactHaptic();
+            router.push(`/place/editor?mode=gps&city=${encodeURIComponent(activeCity.name)}`);
+          }}
           activeFilterCount={activeFilterCount}
           onLocatePress={() => {
             void triggerImpactHaptic();

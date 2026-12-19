@@ -8,13 +8,20 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
+
+	"github.com/google/uuid"
 )
 
-// Service orchestrates Redis-cached Google Places searches and share-link resolution.
+// Service orchestrates Redis-cached Google Places searches, share-link resolution,
+// and async Gemini Vision screenshot extraction jobs.
 type Service struct {
-	provider   PlacesProvider
-	cache      Cache
-	httpClient *http.Client
+	provider           PlacesProvider
+	cache              Cache
+	httpClient         *http.Client
+	jobRepo            JobRepository
+	vision             VisionParser
+	allowedMediaPrefix string
 }
 
 // NewService constructs an enrichment Service.
@@ -23,6 +30,54 @@ func NewService(provider PlacesProvider, cache Cache) *Service {
 		provider: provider,
 		cache:    cache,
 	}
+}
+
+// WithVision attaches screenshot extraction persistence and the Gemini Vision parser.
+func (s *Service) WithVision(repo JobRepository, parser VisionParser) *Service {
+	s.jobRepo = repo
+	s.vision = parser
+	return s
+}
+
+// WithAllowedMediaPrefix allowlists the configured S3 public URL prefix (e.g. local RustFS).
+func (s *Service) WithAllowedMediaPrefix(prefix string) *Service {
+	s.allowedMediaPrefix = strings.TrimSpace(prefix)
+	return s
+}
+
+// CreateScreenshotJob creates a pending enrichment job and processes it asynchronously.
+func (s *Service) CreateScreenshotJob(ctx context.Context, userID uuid.UUID, sourceType, objectKey, sourceURL string) (EnrichmentJob, error) {
+	if s.jobRepo == nil {
+		return EnrichmentJob{}, ErrJobsNotConfigured
+	}
+	if sourceType != "instagram_screenshot" && sourceType != "menu_screenshot" {
+		return EnrichmentJob{}, ErrInvalidSourceType
+	}
+	trimmedURL := strings.TrimSpace(sourceURL)
+	if err := validateScreenshotURL(trimmedURL, s.allowedMediaPrefix); err != nil {
+		return EnrichmentJob{}, err
+	}
+
+	job, err := s.jobRepo.Create(ctx, userID, sourceType, strings.TrimSpace(objectKey), trimmedURL)
+	if err != nil {
+		return EnrichmentJob{}, err
+	}
+
+	go func(j EnrichmentJob) {
+		workerCtx, cancel := context.WithTimeout(context.Background(), 35*time.Second)
+		defer cancel()
+		RunScreenshotExtraction(workerCtx, s.jobRepo, s.vision, j)
+	}(job)
+
+	return job, nil
+}
+
+// GetJob returns an enrichment job scoped strictly to the owning user.
+func (s *Service) GetJob(ctx context.Context, id, userID uuid.UUID) (EnrichmentJob, error) {
+	if s.jobRepo == nil {
+		return EnrichmentJob{}, ErrJobsNotConfigured
+	}
+	return s.jobRepo.GetByID(ctx, id, userID)
 }
 
 // SearchPlaces queries Redis first (24h TTL) and falls back to the Google Places provider.

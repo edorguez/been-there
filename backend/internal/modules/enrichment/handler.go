@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/google/uuid"
 
 	"github.com/edorguez/been-there/backend/internal/platform/auth"
 )
@@ -34,6 +35,25 @@ type ResolveShareLinkInput struct {
 // ResolveShareLinkOutput wraps a resolved PlaceCandidate.
 type ResolveShareLinkOutput struct {
 	Body PlaceCandidate
+}
+
+// CreateScreenshotJobInput defines the body for POST /v1/enrichment/screenshot.
+type CreateScreenshotJobInput struct {
+	Body struct {
+		SourceType      string `json:"source_type" enum:"instagram_screenshot,menu_screenshot" doc:"Screenshot type"`
+		SourceObjectKey string `json:"source_object_key,omitempty" doc:"S3 object key returned by POST /v1/media/presign"`
+		SourceURL       string `json:"source_url" doc:"Accessible image URL to parse with Gemini Vision"`
+	}
+}
+
+// JobOutput wraps an EnrichmentJob for Huma v2.
+type JobOutput struct {
+	Body EnrichmentJob
+}
+
+// GetJobInput defines path params for GET /v1/enrichment/jobs/{id}.
+type GetJobInput struct {
+	ID string `path:"id" doc:"Enrichment job UUID"`
 }
 
 // RegisterRoutes attaches enrichment endpoints to the Huma v2 API.
@@ -114,5 +134,73 @@ func RegisterRoutes(api huma.API, svc *Service, authMiddleware func(ctx huma.Con
 			}
 		}
 		return &ResolveShareLinkOutput{Body: candidate}, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "create-screenshot-enrichment-job",
+		Method:      http.MethodPost,
+		Path:        "/v1/enrichment/screenshot",
+		Summary:     "Queue async Instagram/menu screenshot extraction via Gemini Vision",
+		Description: "Creates an enrichment job and extracts a structured place draft asynchronously.",
+		Tags:        []string{"Enrichment"},
+		Security:    sec,
+		Middlewares: huma.Middlewares{authMiddleware},
+	}, func(ctx context.Context, input *CreateScreenshotJobInput) (*JobOutput, error) {
+		if svc == nil {
+			return nil, huma.Error503ServiceUnavailable("Enrichment service is not configured")
+		}
+		u, ok := auth.UserFromContext(ctx)
+		if !ok {
+			return nil, huma.Error401Unauthorized("Authentication required")
+		}
+
+		job, err := svc.CreateScreenshotJob(ctx, u.ID, input.Body.SourceType, input.Body.SourceObjectKey, input.Body.SourceURL)
+		if err != nil {
+			switch {
+			case errors.Is(err, ErrJobsNotConfigured):
+				return nil, huma.Error503ServiceUnavailable(err.Error())
+			case errors.Is(err, ErrInvalidSourceType), errors.Is(err, ErrMissingImageSource), errors.Is(err, ErrDisallowedImageURL):
+				return nil, huma.Error422UnprocessableEntity(err.Error())
+			default:
+				return nil, huma.Error500InternalServerError("Failed to create enrichment job")
+			}
+		}
+		return &JobOutput{Body: job}, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "get-enrichment-job",
+		Method:      http.MethodGet,
+		Path:        "/v1/enrichment/jobs/{id}",
+		Summary:     "Get screenshot enrichment job status and draft",
+		Description: "Returns status and extracted place draft strictly for the owning user.",
+		Tags:        []string{"Enrichment"},
+		Security:    sec,
+		Middlewares: huma.Middlewares{authMiddleware},
+	}, func(ctx context.Context, input *GetJobInput) (*JobOutput, error) {
+		if svc == nil {
+			return nil, huma.Error503ServiceUnavailable("Enrichment service is not configured")
+		}
+		u, ok := auth.UserFromContext(ctx)
+		if !ok {
+			return nil, huma.Error401Unauthorized("Authentication required")
+		}
+		jobID, err := uuid.Parse(input.ID)
+		if err != nil {
+			return nil, huma.Error422UnprocessableEntity("Invalid job UUID")
+		}
+
+		job, err := svc.GetJob(ctx, jobID, u.ID)
+		if err != nil {
+			switch {
+			case errors.Is(err, ErrJobsNotConfigured):
+				return nil, huma.Error503ServiceUnavailable(err.Error())
+			case errors.Is(err, ErrJobNotFound):
+				return nil, huma.Error404NotFound(err.Error())
+			default:
+				return nil, huma.Error500InternalServerError("Failed to fetch enrichment job")
+			}
+		}
+		return &JobOutput{Body: job}, nil
 	})
 }

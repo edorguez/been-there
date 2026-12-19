@@ -150,7 +150,14 @@
     "errorInvalidUrl": "Pega un enlace válido de Google Maps.",
     "errorResolve": "No pudimos resolver ese enlace.",
     "errorSearch": "Falló la búsqueda en Google Places.",
-    "previewNotice": "Configura Clerk y el backend para buscar en Google Maps."
+    "previewNotice": "Configura Clerk y el backend para buscar en Google Maps.",
+    "aiSectionLabel": "Escáner IA de Instagram y Menú",
+    "aiBody": "Sube una captura de Instagram o un menú y Gemini Vision extrae nombre, zona, etiquetas y gasto promedio en USD.",
+    "aiScanInstagram": "Escanear captura de Instagram",
+    "aiScanMenu": "Escanear foto de menú",
+    "aiError": "No pudimos extraer los datos de la imagen.",
+    "aiStillProcessing": "Aún analizando — intenta en unos segundos.",
+    "aiPreviewNotice": "Configura Clerk y Gemini para escanear capturas."
   },
   "filters": {
     "button": "Filtros",

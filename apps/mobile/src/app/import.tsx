@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, Text, TextInput, View } from "react-native";
+import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { GlassBackdrop } from "@/components/ui/glass";
 import { toast } from "@/components/ui/toast";
 import { useAppAuth } from "@/features/auth/AuthProvider";
+import { resolveUploadContentType } from "@/features/places/mediaUpload";
 import {
   extractSharedMapsUrl,
   type PlaceCandidate,
@@ -99,6 +101,99 @@ export default function ImportPlaceScreen() {
     };
   }, [sharedParam, isConfigured, client, router]);
 
+  const handleScanScreenshot = async (
+    sourceType: "instagram_screenshot" | "menu_screenshot"
+  ) => {
+    if (!isConfigured) {
+      toast.info(t("import.aiPreviewNotice"));
+      return;
+    }
+    try {
+      const picked = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        quality: 0.85,
+      });
+      if (picked.canceled || !picked.assets[0]) {
+        return;
+      }
+      const asset = picked.assets[0];
+      setBusy(true);
+      void triggerImpactHaptic();
+
+      const localRes = await fetch(asset.uri);
+      const blob = await localRes.blob();
+      const contentType = resolveUploadContentType(asset.mimeType, asset.uri);
+      const contentLength =
+        asset.fileSize && asset.fileSize > 0
+          ? asset.fileSize
+          : Math.max(1, blob.size);
+
+      const { data: presigned, error: presignError } = await client.POST(
+        "/v1/media/presign",
+        {
+          body: {
+            kind: "screenshot",
+            content_type: contentType,
+            content_length: contentLength,
+          },
+        }
+      );
+      if (presignError || !presigned) {
+        toast.error(t("import.aiError"));
+        return;
+      }
+
+      const putRes = await fetch(presigned.upload_url, {
+        method: "PUT",
+        headers: { "Content-Type": contentType },
+        body: blob,
+      });
+      if (!putRes.ok) {
+        toast.error(t("import.aiError"));
+        return;
+      }
+
+      const { data: job, error: jobError } = await client.POST(
+        "/v1/enrichment/screenshot",
+        {
+          body: {
+            source_type: sourceType,
+            source_object_key: presigned.object_key,
+            source_url: presigned.public_url,
+          },
+        }
+      );
+      if (jobError || !job) {
+        toast.error(t("import.aiError"));
+        return;
+      }
+
+      // Poll up to 10 times (~15s total) for async Gemini Vision completion.
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        const { data: polled } = await client.GET("/v1/enrichment/jobs/{id}", {
+          params: { path: { id: job.id } },
+        });
+        if (polled?.status === "completed" && polled.extracted_draft) {
+          const encoded = encodeURIComponent(
+            JSON.stringify(polled.extracted_draft)
+          );
+          router.replace(`/place/editor?draft=${encoded}`);
+          return;
+        }
+        if (polled?.status === "failed") {
+          toast.error(t("import.aiError"));
+          return;
+        }
+      }
+      toast.info(t("import.aiStillProcessing"));
+    } catch {
+      toast.error(t("import.aiError"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleSearch = async () => {
     const q = searchQuery.trim();
     if (!q) {
@@ -176,6 +271,31 @@ export default function ImportPlaceScreen() {
               onPress={() => void handleResolveShareLink(shareUrl)}
             >
               {t("import.resolveButton")}
+            </Button>
+          </GlassSurface>
+
+          <GlassSurface style={styles.section}>
+            <Text style={styles.sectionLabel}>{t("import.aiSectionLabel")}</Text>
+            <Text style={styles.candidateAddress}>{t("import.aiBody")}</Text>
+            <Button
+              variant="soft"
+              pill
+              block
+              color={theme.colors.brand.primary}
+              loading={busy}
+              onPress={() => void handleScanScreenshot("instagram_screenshot")}
+            >
+              {t("import.aiScanInstagram")}
+            </Button>
+            <Button
+              variant="outline"
+              pill
+              block
+              color={theme.colors.brand.primary}
+              loading={busy}
+              onPress={() => void handleScanScreenshot("menu_screenshot")}
+            >
+              {t("import.aiScanMenu")}
             </Button>
           </GlassSurface>
 

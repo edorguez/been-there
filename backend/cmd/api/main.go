@@ -90,11 +90,12 @@ func run() error {
 	}
 
 	var (
-		pgPinger  health.DependencyPinger
-		userSvc   *users.Service
-		tagsSvc   *tags.Service
-		placesSvc *places.Service
-		listsSvc  *lists.Service
+		pgPinger    health.DependencyPinger
+		userSvc     *users.Service
+		tagsSvc     *tags.Service
+		placesSvc   *places.Service
+		listsSvc    *lists.Service
+		enrichRepo  enrichment.JobRepository
 	)
 	if cfg.DatabaseURL != "" {
 		pool, err := db.NewPool(ctx, cfg.DatabaseURL)
@@ -112,6 +113,7 @@ func run() error {
 		tagsSvc = tags.NewService(tags.NewPostgresRepository(queries), placesCache)
 		placesSvc = places.NewService(places.NewPostgresRepository(queries).WithTxPool(pool), placesCache).WithObjectStore(objectStore)
 		listsSvc = lists.NewService(lists.NewPostgresRepository(queries))
+		enrichRepo = enrichment.NewPostgresJobRepository(queries)
 		logger.Info("connected to postgresql and applied migrations")
 	}
 
@@ -129,7 +131,13 @@ func run() error {
 	if gp := enrichment.NewGooglePlacesClient(cfg.GooglePlacesAPIKey); gp != nil {
 		placesProvider = gp
 	}
-	enrichmentSvc := enrichment.NewService(placesProvider, enrichCache)
+	var visionParser enrichment.VisionParser
+	if gv := enrichment.NewGeminiVisionClient(cfg.GeminiAPIKey); gv != nil {
+		visionParser = gv
+	}
+	enrichmentSvc := enrichment.NewService(placesProvider, enrichCache).
+		WithVision(enrichRepo, visionParser).
+		WithAllowedMediaPrefix(cfg.S3PublicURL)
 
 	handler, _ := httpserver.New(httpserver.Dependencies{
 		AllowedOrigins:    cfg.CORSAllowedOrigins,

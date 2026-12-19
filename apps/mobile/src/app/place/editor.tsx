@@ -47,6 +47,10 @@ import {
   type PlaceVerdict,
 } from "@/features/places/placeForm";
 import {
+  draftToPlaceFormValues,
+  type ExtractedPlaceDraft,
+} from "@/features/places/screenshotImport";
+import {
   candidateToPlaceFormValues,
   type PlaceCandidate,
 } from "@/features/places/shareLink";
@@ -55,11 +59,12 @@ import { triggerImpactHaptic, triggerSelectionHaptic } from "@/lib/haptics";
 import { styles } from "./editor.styles";
 
 export default function PlaceEditorScreen() {
-  const { id, mode, city, prefill } = useLocalSearchParams<{
+  const { id, mode, city, prefill, draft } = useLocalSearchParams<{
     id?: string;
     mode?: string;
     city?: string;
     prefill?: string;
+    draft?: string;
   }>();
   const isEditing = Boolean(id);
   const isGpsMode = mode === "gps" && !isEditing;
@@ -83,6 +88,16 @@ export default function PlaceEditorScreen() {
       try {
         const parsed = JSON.parse(decodeURIComponent(prefill)) as PlaceCandidate;
         return candidateToPlaceFormValues(parsed, base);
+      } catch {
+        return base;
+      }
+    }
+    if (draft && !isEditing) {
+      try {
+        const parsed = JSON.parse(
+          decodeURIComponent(draft)
+        ) as ExtractedPlaceDraft;
+        return draftToPlaceFormValues(parsed, base);
       } catch {
         return base;
       }

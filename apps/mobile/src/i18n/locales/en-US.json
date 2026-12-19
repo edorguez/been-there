@@ -150,7 +150,14 @@
     "errorInvalidUrl": "Paste a valid Google Maps link.",
     "errorResolve": "Couldn't resolve that link right now.",
     "errorSearch": "Google Places search failed.",
-    "previewNotice": "Connect Clerk & backend env vars to search Google Maps."
+    "previewNotice": "Connect Clerk & backend env vars to search Google Maps.",
+    "aiSectionLabel": "AI Screenshot & Menu Scanner",
+    "aiBody": "Upload an Instagram profile or menu screenshot and Gemini Vision extracts name, zona, tags, and avg USD spend.",
+    "aiScanInstagram": "Scan Instagram Screenshot",
+    "aiScanMenu": "Scan Menu Screenshot",
+    "aiError": "Couldn't extract details from that screenshot.",
+    "aiStillProcessing": "Still analyzing — check back in a moment.",
+    "aiPreviewNotice": "Connect Clerk & Gemini env vars to scan screenshots."
   },
   "filters": {
     "button": "Filters",

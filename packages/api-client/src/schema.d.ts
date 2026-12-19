@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/v1/enrichment/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get screenshot enrichment job status and draft
+         * @description Returns status and extracted place draft strictly for the owning user.
+         */
+        get: operations["get-enrichment-job"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/enrichment/places/search": {
         parameters: {
             query?: never;
@@ -18,6 +38,26 @@ export interface paths {
         get: operations["search-google-places"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/enrichment/screenshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue async Instagram/menu screenshot extraction via Gemini Vision
+         * @description Creates an enrichment job and extracts a structured place draft asynchronously.
+         */
+        post: operations["create-screenshot-enrichment-job"];
         delete?: never;
         options?: never;
         head?: never;
@@ -484,6 +524,57 @@ export interface components {
              */
             visit_count?: number;
         };
+        CreateScreenshotJobInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CreateScreenshotJobInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description S3 object key returned by POST /v1/media/presign */
+            source_object_key?: string;
+            /**
+             * @description Screenshot type
+             * @enum {string}
+             */
+            source_type: "instagram_screenshot" | "menu_screenshot";
+            /** @description Accessible image URL to parse with Gemini Vision */
+            source_url: string;
+        };
+        EnrichmentJob: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/EnrichmentJob.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: date-time
+             * @description Creation timestamp
+             */
+            created_at: string;
+            /** @description Failure detail when status is failed */
+            error_message?: string;
+            /** @description Structured place draft when completed */
+            extracted_draft?: components["schemas"]["ExtractedPlaceDraft"];
+            /** @description Job UUID */
+            id: string;
+            /** @description S3 object key for uploaded screenshot */
+            source_object_key: string;
+            /** @description instagram_screenshot or menu_screenshot */
+            source_type: string;
+            /** @description Public or presigned GET URL for screenshot */
+            source_url: string;
+            /** @description pending, processing, completed, or failed */
+            status: string;
+            /**
+             * Format: date-time
+             * @description Last update timestamp
+             */
+            updated_at: string;
+            /** @description Owner user UUID */
+            user_id: string;
+        };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
             location?: string;
@@ -542,6 +633,34 @@ export interface components {
             website?: string;
             /** @description WhatsApp contact number or link */
             whatsapp?: string;
+        };
+        ExtractedPlaceDraft: {
+            /**
+             * Format: double
+             * @description Estimated average spend per person in USD
+             */
+            avg_price_per_person?: number;
+            /** @description Detected city (e.g. Caracas) */
+            city?: string;
+            /** @description Detected Instagram handle */
+            instagram_handle?: string;
+            /** @description Notable dishes or drinks extracted from the menu */
+            menu_highlights?: string[] | null;
+            /** @description Detected venue name */
+            name: string;
+            /** @description Detected neighborhood / zona */
+            neighborhood?: string;
+            /** @description Helpful summary or opening hours snippet */
+            notes?: string;
+            /**
+             * Format: int64
+             * @description Suggested price tier (1..4)
+             */
+            price_tier?: number;
+            /** @description Suggested been-there primary category */
+            primary_category: string;
+            /** @description Suggested activity/attribute tag slugs */
+            tag_slugs?: string[] | null;
         };
         List: {
             /**
@@ -1175,6 +1294,38 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "get-enrichment-job": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Enrichment job UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrichmentJob"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "search-google-places": {
         parameters: {
             query?: {
@@ -1198,6 +1349,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchPlacesResult"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-screenshot-enrichment-job": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateScreenshotJobInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrichmentJob"];
                 };
             };
             /** @description Error */

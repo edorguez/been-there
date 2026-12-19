@@ -2,6 +2,7 @@ import {
   ACTIVE_BRAND_PRESET,
   CUSTOM_BRAND_SEED_HEX,
   resolveBrandPalette,
+  resolveSurfacePalette,
   type BrandColorScale,
   type BrandPresetName,
 } from "./brandPalette";
@@ -87,6 +88,7 @@ export function createThemes(
   customSeedHex: string | null = CUSTOM_BRAND_SEED_HEX
 ): { light: AppTheme; dark: AppTheme } {
   const brand = resolveBrandPalette(preset, customSeedHex);
+  const surfaces = resolveSurfacePalette(preset, customSeedHex);
 
   return {
     light: {
@@ -94,20 +96,20 @@ export function createThemes(
       colors: {
         brand: brand.light,
         background: {
-          canvas: "#FAF7F2",
-          elevated: "#FFFFFF",
-          subtle: "#F2ECE4",
-          glass: "rgba(255, 253, 250, 0.82)",
-          glassBorder: "rgba(28, 25, 23, 0.08)",
+          canvas: surfaces.light.canvas,
+          elevated: surfaces.light.elevated,
+          subtle: surfaces.light.subtle,
+          glass: surfaces.light.glass,
+          glassBorder: surfaces.light.glassBorder,
         },
         text: {
-          primary: "#1C1917",
-          secondary: "#57534E",
-          muted: "#78716C",
+          primary: surfaces.light.textPrimary,
+          secondary: surfaces.light.textSecondary,
+          muted: surfaces.light.textMuted,
         },
         border: {
-          subtle: "#E7E0D6",
-          strong: "#D6CEC2",
+          subtle: surfaces.light.borderSubtle,
+          strong: surfaces.light.borderStrong,
         },
         status: {
           beenThere: brand.light.primary,
@@ -123,20 +125,20 @@ export function createThemes(
       colors: {
         brand: brand.dark,
         background: {
-          canvas: "#12100E",
-          elevated: "#1C1917",
-          subtle: "#26221F",
-          glass: "rgba(28, 25, 23, 0.80)",
-          glassBorder: "rgba(255, 250, 245, 0.10)",
+          canvas: surfaces.dark.canvas,
+          elevated: surfaces.dark.elevated,
+          subtle: surfaces.dark.subtle,
+          glass: surfaces.dark.glass,
+          glassBorder: surfaces.dark.glassBorder,
         },
         text: {
-          primary: "#FAF7F2",
-          secondary: "#D6D3D1",
-          muted: "#A8A29E",
+          primary: surfaces.dark.textPrimary,
+          secondary: surfaces.dark.textSecondary,
+          muted: surfaces.dark.textMuted,
         },
         border: {
-          subtle: "#2E2925",
-          strong: "#44403C",
+          subtle: surfaces.dark.borderSubtle,
+          strong: surfaces.dark.borderStrong,
         },
         status: {
           beenThere: brand.dark.primary,

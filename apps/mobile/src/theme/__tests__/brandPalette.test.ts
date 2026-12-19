@@ -8,21 +8,36 @@ import {
 import { createThemes } from "../tokens";
 
 describe("Single-variable brand palette engine", () => {
-  it("defaults to terracotta warm editorial preset", () => {
-    expect(ACTIVE_BRAND_PRESET).toBe("terracotta");
+  it("defaults to halftoneCyan preset with matching surface and glass tokens", () => {
+    expect(ACTIVE_BRAND_PRESET).toBe("halftoneCyan");
     const resolved = resolveBrandPalette();
-    expect(resolved.light.primary).toBe("#D95D39");
-    expect(resolved.light.accent).toBe("#F0A202");
+    expect(resolved.light.primary).toBe("#00A3D9");
+    expect(resolved.light.accent).toBe("#FF5CAE");
+    expect(resolved.light.deep).toBe("#0B3D91");
+
+    const themes = createThemes();
+    expect(themes.light.colors.background.canvas).toBe("#EEF6FF");
+    expect(themes.light.colors.background.elevated).toBe("#FFFFFF");
+    expect(themes.dark.colors.background.canvas).toBe("#071326");
   });
 
   it("produces complete light and dark tokens for every built-in preset", () => {
     const names = Object.keys(BRAND_PRESETS) as BrandPresetName[];
-    expect(names).toEqual(["terracotta", "amber", "violet", "emerald", "cobalt"]);
+    expect(names).toEqual([
+      "halftoneCyan",
+      "terracotta",
+      "amber",
+      "violet",
+      "emerald",
+      "cobalt",
+    ]);
 
     for (const name of names) {
       const themes = createThemes(name, null);
       expect(themes.light.colors.brand.primary).toMatch(/^#[0-9A-F]{6}$/);
       expect(themes.dark.colors.brand.primary).toMatch(/^#[0-9A-F]{6}$/);
+      expect(themes.light.colors.brand.deep).toMatch(/^#[0-9A-F]{6}$/);
+      expect(themes.dark.colors.brand.deep).toMatch(/^#[0-9A-F]{6}$/);
       expect(themes.light.colors.status.beenThere).toBe(
         themes.light.colors.brand.primary
       );
@@ -30,6 +45,14 @@ describe("Single-variable brand palette engine", () => {
         themes.dark.colors.brand.accent
       );
     }
+
+    const warmThemes = createThemes("terracotta", null);
+    const cyanThemes = createThemes("halftoneCyan", null);
+    expect(warmThemes.light.colors.background.canvas).toBe("#FAF7F2");
+    expect(cyanThemes.light.colors.background.canvas).toBe("#EEF6FF");
+    expect(warmThemes.light.colors.background.glass).not.toBe(
+      cyanThemes.light.colors.background.glass
+    );
   });
 
   it("derives light and dark scales from any arbitrary custom hex seed", () => {

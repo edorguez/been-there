@@ -1,0 +1,83 @@
+{
+  "$schema": "https://expokit.in/schema.json",
+  "aliases": {
+    "components": "@/components",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  },
+  "paths": {
+    "components": "src/components",
+    "lib": "src/lib",
+    "hooks": "src/hooks",
+    "app": "src/app"
+  },
+  "installed": {
+    "kit": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    },
+    "glass": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    },
+    "glass-button": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    },
+    "glass-tab-bar": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    },
+    "glass-sheet": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    },
+    "map": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    },
+    "button": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    },
+    "card": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    },
+    "badge": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    },
+    "chip-group": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    },
+    "dialog": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    },
+    "skeleton": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    },
+    "toast": {
+      "version": "0.6.0",
+      "kitVersion": 6
+    }
+  },
+  "files": {
+    "src/lib/kit.tsx": "39c42ff0b7039fe9aba81f9bf230df81f26a9ec2eb2287337625adc71561a334",
+    "src/components/ui/glass.tsx": "5a8581e7144ff4eefa3c0a65237f3521616a812feb4d479cca40277d9da5ea5a",
+    "src/components/ui/glass-button.tsx": "ca198afe913ac6a95eb33f5c30388f657ae40aa0982fc97f5cb2cb279afd54e1",
+    "src/components/ui/glass-tab-bar.tsx": "b207dc7682dc8bd1369ea2a4ad1ac3575c082c08e059e377c3ed5860510ebd01",
+    "src/components/ui/glass-sheet.tsx": "0422f9d9a91894ce4fb5b7112aa9cad61c57a032a4f33e373da5b33c724b4f1e",
+    "src/components/ui/map.tsx": "784a86d5dccee8dc437daa6ad219dd07f88f41d8673970aca6719e68b6cf489c",
+    "src/components/ui/button.tsx": "4204f7b3170647799564eb508fa218156b15d7451309b261658577754d38e7cd",
+    "src/components/ui/card.tsx": "fc6aff7a23126045370d0690410ce81b44580115369d521fa8ce4221e76b7a5c",
+    "src/components/ui/badge.tsx": "bd10aabc13b7e533d2fb93570ca7e1d9507565243e8acc5ed1c133ec78f3ee5e",
+    "src/components/ui/chip-group.tsx": "050951812167709a2ea47de67fbd9c78b068e77f8d00435cccef5c6a021edb23",
+    "src/components/ui/dialog.tsx": "2ff435677e9a7a82bf717c2ac168d4e6fba545000834d0610fe75a4b0b016561",
+    "src/components/ui/skeleton.tsx": "a6b5ef43ab79bde7fcf1f3ba3c447c9c5e94de068dd2481589ddaa96eaf83bf5",
+    "src/components/ui/toast.tsx": "c322203c0c51bd501eadce5d0cb717278a8e739e2fe0e3a6b6d2bb64ba064f15"
+  }
+}

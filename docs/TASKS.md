@@ -44,20 +44,20 @@
 ## Phase 3 — Onboarding, Interactive Map & Signature Mobile UI
 **Branch:** `feat/phase-3-mobile-core`
 
-- [ ] **T3.1 — Expo Router, ExpoKit Pro Glass & Unistyles Theme Integration** *(Depends on: Checkpoint 2)*
+- [x] **T3.1 — Expo Router, ExpoKit Pro Glass & Unistyles Theme Integration** *(Depends on: Checkpoint 2)*
   - In `apps/mobile`, authenticate the ExpoKit CLI locally, add Glass and Map, and verify the Explore demo runs on iOS and Android development builds. Check [Pro terms](https://expokit.in/terms) before publishing source in this public MIT repository. Keep credentials private and document reproducible CI setup.
   - Wrap Expo Router in `KitProvider` driven by Unistyles. Build tabs, modals, buttons, cards, chips, sheets, loading states and haptics with ExpoKit. Carry this system through onboarding, auth and all later screens.
   - Verify brand switching, English and Spanish labels, light/dark contrast, reduced transparency and Glass fallbacks on both platforms.
-- [ ] **T3.2 — Animated First-Launch Onboarding, Permissions & Clerk Auth** *(Depends on: T3.1)*
+- [x] **T3.2 — Animated First-Launch Onboarding, Permissions & Clerk Auth** *(Depends on: T3.1)*
   - Multi-step animated onboarding slides -> contextual Location + iOS ATT permission step -> Clerk Login/Sign Up (Google, Apple, Email) -> persisted onboarding flag.
-- [ ] **T3.3 — ExpoKit Map → Explore, Photo Pins & Smooth Clustering** *(Depends on: T3.2)*
+- [x] **T3.3 — ExpoKit Map → Explore, Photo Pins & Smooth Clustering** *(Depends on: T3.2)*
   - Adapt the [ExpoKit Pro Map → Explore](https://expokit.in/docs/components/map) example. Frame the GPS city or offer manual selection with Caracas as the default. Connect camera changes to T2.4 viewport search via the shared client.
   - Use `MapMarker` for animated photo pins with status, verdict and focus states. Use `MapClusters` for counts and tap-to-expand behavior.
   - Test denied GPS, rapid pans with out-of-order results, coordinate ordering, dense clusters, empty results and tile outages. Validate tile terms, cost and attribution.
-- [ ] **T3.4 — Frosted-Glass Bottom Sheet & Rich Place Detail Screen** *(Depends on: T3.3)*
+- [x] **T3.4 — Frosted-Glass Bottom Sheet & Rich Place Detail Screen** *(Depends on: T3.3)*
   - Build the three-detent ExpoKit Glass sheet, swipeable cards and Place Detail view (photo carousel, price, verdict, hours, tags, menu, external links, visit log).
   - At each sheet height, tap a pin and verify its card appears. Swipe to another card and verify its pin stays visible above the sheet. Resize the sheet and confirm the same place stays selected.
-- [ ] **T3.5 — Multi-Filter Search, Unity LevelPlay Banner & Live EN/ES Switcher** *(Depends on: T3.4)*
+- [x] **T3.5 — Multi-Filter Search, Unity LevelPlay Banner & Live EN/ES Switcher** *(Depends on: T3.4)*
   - Full filter sheet (Category, Activities, Custom Tags, Budget slider, Status, Open Now), Settings screen with live `es-419` / `en-US` toggle & Dark/Light mode, policy-compliant `AdBannerSlot` (Unity LevelPlay). Verify tile credits remain visible at all three sheet positions with and without ads.
   - Filter out the selected place and verify the pin and card selection clear together. Check that Glass controls, labels and tile credits remain legible over light and dark maps with reduced transparency on and off.
 - [ ] **🛑 HUMAN CHECKPOINT 3:** Open Checkpoint 3 PR, confirm CI passes, pause for human review & merge.

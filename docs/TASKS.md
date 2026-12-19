@@ -50,7 +50,7 @@
   - Verify brand switching, English and Spanish labels, light/dark contrast, reduced transparency and Glass fallbacks on both platforms.
 - [x] **T3.2 — Animated First-Launch Onboarding, Permissions & Clerk Auth** *(Depends on: T3.1)*
   - Multi-step animated onboarding slides -> contextual Location + iOS ATT permission step -> Clerk Login/Sign Up (Google, Apple, Email) -> persisted onboarding flag.
-- [ ] **T3.3 — ExpoKit Map → Explore, Photo Pins & Smooth Clustering** *(Depends on: T3.2)*
+- [x] **T3.3 — ExpoKit Map → Explore, Photo Pins & Smooth Clustering** *(Depends on: T3.2)*
   - Adapt the [ExpoKit Pro Map → Explore](https://expokit.in/docs/components/map) example. Frame the GPS city or offer manual selection with Caracas as the default. Connect camera changes to T2.4 viewport search via the shared client.
   - Use `MapMarker` for animated photo pins with status, verdict and focus states. Use `MapClusters` for counts and tap-to-expand behavior.
   - Test denied GPS, rapid pans with out-of-order results, coordinate ordering, dense clusters, empty results and tile outages. Validate tile terms, cost and attribution.

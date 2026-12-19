@@ -21,6 +21,7 @@ export interface AppAuthContextValue {
   isLoaded: boolean;
   isSignedIn: boolean;
   userId: string | null;
+  getToken: () => Promise<string | null>;
   signOut: () => Promise<void>;
 }
 
@@ -29,6 +30,7 @@ const defaultAuthValue: AppAuthContextValue = {
   isLoaded: true,
   isSignedIn: false,
   userId: null,
+  getToken: async () => null,
   signOut: async () => undefined,
 };
 
@@ -71,7 +73,7 @@ const tokenCache: TokenCache = {
 };
 
 function ClerkAuthBridge({ children }: { children: ReactNode }) {
-  const { isLoaded, isSignedIn, userId, signOut } = useAuth();
+  const { isLoaded, isSignedIn, userId, getToken, signOut } = useAuth();
 
   const value = useMemo<AppAuthContextValue>(
     () => ({
@@ -79,11 +81,18 @@ function ClerkAuthBridge({ children }: { children: ReactNode }) {
       isLoaded,
       isSignedIn: Boolean(isSignedIn),
       userId: userId ?? null,
+      getToken: async () => {
+        try {
+          return await getToken();
+        } catch {
+          return null;
+        }
+      },
       signOut: async () => {
         await signOut();
       },
     }),
-    [isLoaded, isSignedIn, userId, signOut]
+    [isLoaded, isSignedIn, userId, getToken, signOut]
   );
 
   return (

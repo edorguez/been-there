@@ -43,6 +43,22 @@
     },
     "skeletonLabel": "Loading state preview"
   },
+  "map": {
+    "accessibilityLabel": "Interactive city map",
+    "radarLabel": "City Radar",
+    "changeCity": "Change city",
+    "cityPickerTitle": "Choose a city",
+    "cityPickerClose": "Done",
+    "loadingBadge": "Updating…",
+    "countBadge": "{{count}} spots",
+    "emptyViewport": "No saved spots in this area yet",
+    "cachedNotice": "Offline · showing last loaded spots",
+    "errorNotice": "Couldn't refresh spots right now",
+    "gpsDeniedNotice": "Location unavailable · framed on {{city}}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "locateMe": "Center on my location"
+  },
   "lists": {
     "title": "Personal Lists",
     "subtitle": "Curated collections for date night, rainy days, and Friday plans.",

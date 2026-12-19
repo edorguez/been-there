@@ -43,6 +43,22 @@
     },
     "skeletonLabel": "Vista previa de carga"
   },
+  "map": {
+    "accessibilityLabel": "Mapa interactivo de la ciudad",
+    "radarLabel": "Radar de Ciudad",
+    "changeCity": "Cambiar ciudad",
+    "cityPickerTitle": "Elige una ciudad",
+    "cityPickerClose": "Listo",
+    "loadingBadge": "Actualizando…",
+    "countBadge": "{{count}} lugares",
+    "emptyViewport": "Aún no tienes lugares guardados aquí",
+    "cachedNotice": "Sin conexión · mostrando últimos lugares",
+    "errorNotice": "No se pudieron actualizar los lugares",
+    "gpsDeniedNotice": "Ubicación no disponible · centrado en {{city}}",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "locateMe": "Centrar en mi ubicación"
+  },
   "lists": {
     "title": "Listas Personales",
     "subtitle": "Colecciones curadas para citas, días lluviosos y planes de viernes.",

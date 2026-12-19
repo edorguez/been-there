@@ -1,118 +1,258 @@
-import React, { useMemo, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Modal, Text, View } from "react-native";
+import type { Place } from "@been-there/api-client";
+import * as Location from "expo-location";
 import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUnistyles } from "react-native-unistyles";
 
 import { GlassSurface } from "@/components/GlassSurface";
-import { HalftoneBackdrop } from "@/components/HalftoneBackdrop";
-import { Badge } from "@/components/ui/badge";
+import { ExploreMapView } from "@/components/map/ExploreMapView";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { GlassBackdrop } from "@/components/ui/glass";
-import { Skeleton } from "@/components/ui/skeleton";
+import { GLASS_TAB_BAR_HEIGHT } from "@/components/ui/glass-tab-bar";
+import type { Camera, LngLat, MapViewHandle } from "@/components/ui/map";
 import { toast } from "@/components/ui/toast";
+import {
+  CITY_PRESETS,
+  DEFAULT_CITY_PRESET,
+  getCityPresetByName,
+  type CityPreset,
+} from "@/features/map/cityPresets";
+import { useViewportPlaces } from "@/features/map/useViewportPlaces";
+import { cameraToViewportBounds } from "@/features/map/viewportBounds";
+import {
+  getFallbackCity,
+  setFallbackCity,
+} from "@/features/onboarding/onboardingStorage";
 import { triggerImpactHaptic, triggerSelectionHaptic } from "@/lib/haptics";
 import { styles } from "./index.styles";
 
 export default function ExploreScreen() {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
-  const [selectedFilters, setSelectedFilters] = useState<string[]>(["all"]);
+  const insets = useSafeAreaInsets();
+  const mapRef = useRef<MapViewHandle | null>(null);
 
-  const filterOptions = useMemo(
-    () => [
-      { value: "all", label: t("explore.filters.all") },
-      { value: "bars", label: t("explore.filters.bars") },
-      { value: "food", label: t("explore.filters.food") },
-      { value: "music", label: t("explore.filters.music") },
-    ],
+  const [activeCity, setActiveCity] = useState<CityPreset>(DEFAULT_CITY_PRESET);
+  const [userCoordinate, setUserCoordinate] = useState<LngLat | null>(null);
+  const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
+  const [cityPickerOpen, setCityPickerOpen] = useState(false);
+
+  const {
+    places,
+    isLoading,
+    error,
+    isOfflineFallback,
+    hasFetchedOnce,
+    searchViewport,
+  } = useViewportPlaces();
+
+  const initialCamera: Camera = useMemo(
+    () => ({
+      center: DEFAULT_CITY_PRESET.center,
+      zoom: DEFAULT_CITY_PRESET.zoom,
+    }),
+    []
+  );
+
+  const topBarOffset = Math.max(insets.top, 12) + 8;
+  const contentInset = useMemo(
+    () => ({
+      top: topBarOffset + 76,
+      bottom: Math.max(insets.bottom, 12) + GLASS_TAB_BAR_HEIGHT + 12,
+      left: 0,
+      right: 0,
+    }),
+    [topBarOffset, insets.bottom]
+  );
+
+  const cityOptions = useMemo(
+    () =>
+      CITY_PRESETS.map((city) => ({
+        value: city.id,
+        label: `${city.name}, ${city.country}`,
+      })),
+    []
+  );
+
+  const centerOnGps = useCallback(
+    async (notifyIfDenied: boolean) => {
+      try {
+        const perm = await Location.getForegroundPermissionsAsync();
+        if (perm.status !== Location.PermissionStatus.GRANTED) {
+          const fallbackName = await getFallbackCity();
+          const fallbackPreset = getCityPresetByName(fallbackName);
+          setActiveCity(fallbackPreset);
+          mapRef.current?.flyTo({
+            center: fallbackPreset.center,
+            zoom: fallbackPreset.zoom,
+          });
+          if (notifyIfDenied) {
+            toast.info(
+              t("map.gpsDeniedNotice", { city: fallbackPreset.name })
+            );
+          }
+          return;
+        }
+
+        const position = await Location.getCurrentPositionAsync({});
+        const coord: LngLat = [
+          position.coords.longitude,
+          position.coords.latitude,
+        ];
+        setUserCoordinate(coord);
+        mapRef.current?.flyTo({ center: coord, zoom: 13.5 });
+      } catch {
+        const fallbackName = await getFallbackCity();
+        const fallbackPreset = getCityPresetByName(fallbackName);
+        setActiveCity(fallbackPreset);
+        if (notifyIfDenied) {
+          toast.info(t("map.gpsDeniedNotice", { city: fallbackPreset.name }));
+        }
+      }
+    },
     [t]
   );
 
-  const handleFilterChange = (next: string[]) => {
-    void triggerSelectionHaptic();
-    setSelectedFilters(next.length > 0 ? next : ["all"]);
-  };
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const perm = await Location.getForegroundPermissionsAsync();
+        if (!active) {
+          return;
+        }
+        if (perm.status !== Location.PermissionStatus.GRANTED) {
+          const fallbackName = await getFallbackCity();
+          if (!active) {
+            return;
+          }
+          const fallbackPreset = getCityPresetByName(fallbackName);
+          setActiveCity(fallbackPreset);
+          mapRef.current?.flyTo({
+            center: fallbackPreset.center,
+            zoom: fallbackPreset.zoom,
+          });
+          return;
+        }
+        const position = await Location.getCurrentPositionAsync({});
+        if (!active) {
+          return;
+        }
+        const coord: LngLat = [
+          position.coords.longitude,
+          position.coords.latitude,
+        ];
+        setUserCoordinate(coord);
+        mapRef.current?.flyTo({ center: coord, zoom: 13.5 });
+      } catch {
+        if (!active) {
+          return;
+        }
+        const fallbackName = await getFallbackCity();
+        if (!active) {
+          return;
+        }
+        const fallbackPreset = getCityPresetByName(fallbackName);
+        setActiveCity(fallbackPreset);
+      }
+    })();
 
-  const handlePreviewToast = () => {
-    void triggerImpactHaptic();
-    toast.success(t("explore.ctaToastMessage"));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleCameraSettled = useCallback(
+    (camera: Camera, layout: { width: number; height: number }) => {
+      const bounds = cameraToViewportBounds(camera, layout);
+      searchViewport(bounds);
+    },
+    [searchViewport]
+  );
+
+  const handleSelectPlace = useCallback((place: Place) => {
+    setSelectedPlaceId(place.id);
+    mapRef.current?.easeTo({
+      center: [place.longitude, place.latitude],
+    });
+  }, []);
+
+  const handleCitySelect = (next: string[]) => {
+    const selectedId = next[0];
+    if (!selectedId) {
+      return;
+    }
+    const preset = getCityPresetByName(selectedId);
+    void triggerSelectionHaptic();
+    setActiveCity(preset);
+    setSelectedPlaceId(null);
+    void setFallbackCity(preset.name);
+    setCityPickerOpen(false);
+    mapRef.current?.flyTo({
+      center: preset.center,
+      zoom: preset.zoom,
+    });
   };
 
   return (
     <View style={styles.root}>
       <GlassBackdrop>
-        <HalftoneBackdrop />
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.header}>
-            <View style={styles.topRow}>
-              <Badge variant="soft" tone="accent">
-                {t("explore.badge")}
-              </Badge>
-              <Text style={styles.cityLabel}>{t("explore.cityLabel")}</Text>
-            </View>
-            <Text style={styles.title}>{t("app.name")}</Text>
-            <Text style={styles.subtitle}>{t("explore.subtitle")}</Text>
-          </View>
+        <ExploreMapView
+          mapRef={mapRef}
+          places={places}
+          selectedPlaceId={selectedPlaceId}
+          onSelectPlace={handleSelectPlace}
+          initialCamera={initialCamera}
+          userCoordinate={userCoordinate}
+          activeCityLabel={`${activeCity.name}, ${activeCity.country}`}
+          onOpenCityPicker={() => {
+            void triggerImpactHaptic();
+            setCityPickerOpen(true);
+          }}
+          onLocatePress={() => {
+            void triggerImpactHaptic();
+            void centerOnGps(true);
+          }}
+          onCameraSettled={handleCameraSettled}
+          contentInset={contentInset}
+          topBarOffset={topBarOffset}
+          isLoading={isLoading}
+          isOfflineFallback={isOfflineFallback}
+          hasFetchedOnce={hasFetchedOnce}
+          errorMessage={error}
+        />
+      </GlassBackdrop>
 
-          <GlassSurface style={styles.glassSection} interactive>
-            <Text style={styles.sectionTitle}>{t("explore.title")}</Text>
-            <Text style={styles.sectionBody}>{t("app.tagline")}</Text>
-            <View style={styles.badgeRow}>
-              <Badge variant="solid" tone="accent">
-                {t("explore.statusBeenThere")}
-              </Badge>
-              <Badge variant="soft" tone="neutral">
-                {t("explore.statusWantToGo")}
-              </Badge>
-            </View>
+      <Modal
+        visible={cityPickerOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCityPickerOpen(false)}
+      >
+        <View style={styles.pickerOverlay}>
+          <GlassSurface style={styles.pickerCard}>
+            <Text style={styles.pickerTitle}>{t("map.cityPickerTitle")}</Text>
+            <ChipGroup
+              options={cityOptions}
+              value={[activeCity.id]}
+              deselectable={false}
+              onValueChange={handleCitySelect}
+              accent={theme.colors.brand.primary}
+              variant="soft"
+            />
             <Button
-              variant="gradient"
-              color={theme.colors.brand.gradientStart}
-              gradientTo={theme.colors.brand.gradientEnd}
+              variant="outline"
               pill
-              onPress={handlePreviewToast}
+              onPress={() => setCityPickerOpen(false)}
             >
-              {t("explore.ctaExplore")}
+              {t("map.cityPickerClose")}
             </Button>
           </GlassSurface>
-
-          <Card variant="elevated">
-            <CardHeader>
-              <CardTitle>{t("explore.mapReadyTitle")}</CardTitle>
-              <CardDescription>{t("explore.mapReadyBody")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Text style={styles.filterLabel}>{t("explore.filterLabel")}</Text>
-              <ChipGroup
-                options={filterOptions}
-                value={selectedFilters}
-                onValueChange={handleFilterChange}
-                accent={theme.colors.brand.primary}
-                variant="soft"
-                scrollable
-              />
-            </CardContent>
-          </Card>
-
-          <GlassSurface style={styles.skeletonStack}>
-            <Text style={styles.filterLabel}>{t("explore.skeletonLabel")}</Text>
-            <Skeleton height={16} width="65%" radius="capsule" />
-            <Skeleton height={12} width="92%" radius="capsule" />
-            <Skeleton height={12} width="78%" radius="capsule" />
-          </GlassSurface>
-        </ScrollView>
-      </GlassBackdrop>
+        </View>
+      </Modal>
     </View>
   );
 }

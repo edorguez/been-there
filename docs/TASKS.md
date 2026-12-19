@@ -87,6 +87,6 @@
   - Test Explore with tile requests blocked, then with the device offline. Verify the sheet still opens matching places, identifies cached results and shows a clear empty state when no data is available.
 - [x] **T5.2 — App Logo/Icon & App Store / Google Play Screenshots** *(Depends on: T5.1)*
   - Generate brand icon/adaptive icon (`logo-design` skill) and exportable iOS & Android store screenshots (`app-store-screenshots` skill) + EAS production build profiles.
-- [ ] **T5.3 — E2E Verification & Production Hetzner VPS Deployment Stack** *(Depends on: T5.2)*
+- [x] **T5.3 — E2E Verification & Production Hetzner VPS Deployment Stack** *(Depends on: T5.2)*
   - Production `docker-compose.prod.yml`, `Caddyfile` (auto HTTPS), automated daily Postgres -> Cloudflare R2 backup script, GitHub Actions release build, and Hetzner deployment runbook (`deployment-ops` skill).
 - [ ] **🛑 HUMAN CHECKPOINT 5:** Open Checkpoint 5 PR, confirm CI passes, final launch sign-off!

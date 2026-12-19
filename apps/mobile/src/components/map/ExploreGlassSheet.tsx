@@ -31,6 +31,7 @@ export interface ExploreGlassSheetProps {
   heights: Record<SheetDetent, number>;
   bottomOffset: number;
   isOfflineFallback?: boolean;
+  footer?: React.ReactNode;
 }
 
 /**
@@ -47,6 +48,7 @@ export function ExploreGlassSheet({
   heights,
   bottomOffset,
   isOfflineFallback = false,
+  footer,
 }: ExploreGlassSheetProps) {
   const { t } = useTranslation();
   const listRef = useRef<FlatList<Place> | null>(null);
@@ -182,6 +184,7 @@ export function ExploreGlassSheet({
             )}
           />
         )}
+        {footer}
       </GlassSurface>
     </Animated.View>
   );

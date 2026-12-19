@@ -93,6 +93,55 @@
     "linkPhone": "Llamar",
     "linkWebsite": "Sitio web"
   },
+  "filters": {
+    "button": "Filtros",
+    "buttonCount": "Filtros ({{count}})",
+    "title": "Filtrar lugares",
+    "searchLabel": "Buscar por nombre o zona",
+    "searchPlaceholder": "ej. Las Mercedes, hamburguesas, rooftop…",
+    "quickLabel": "Modo Noche",
+    "openNowOnly": "Abierto ahora",
+    "statusLabel": "Estado",
+    "categoryLabel": "Categoría principal",
+    "budgetLabel": "Presupuesto máx. ($ / persona)",
+    "budgetCap": "Hasta ${{amount}}",
+    "tagsLabel": "Actividades y atributos",
+    "matchAny": "Cualquiera (O)",
+    "matchAll": "Todas (Y)",
+    "reset": "Limpiar",
+    "apply": "Aplicar filtros",
+    "categories": {
+      "bar": "Bar",
+      "nightclub": "Discoteca",
+      "restaurant": "Restaurante",
+      "fast_food": "Comida rápida",
+      "cafe": "Café",
+      "cinema": "Cine",
+      "entertainment": "Entretenimiento",
+      "live_music": "Música en vivo",
+      "outdoors": "Aire libre"
+    },
+    "tags": {
+      "pool": "Billar",
+      "bowling": "Bowling",
+      "karting": "Karting",
+      "burgers": "Hamburguesas",
+      "sushi": "Sushi",
+      "pizza": "Pizza",
+      "craft_beer": "Cerveza artesanal",
+      "cocktails": "Cocteles",
+      "karaoke": "Karaoke",
+      "rooftop": "Rooftop",
+      "dancing": "Baile",
+      "open_late": "Abierto tarde",
+      "good_for_groups": "Grupos",
+      "date_spot": "Cita"
+    }
+  },
+  "ads": {
+    "sponsored": "Anuncio",
+    "bannerLabel": "Banner de Unity LevelPlay"
+  },
   "lists": {
     "title": "Listas Personales",
     "subtitle": "Colecciones curadas para citas, días lluviosos y planes de viernes.",

@@ -6,6 +6,7 @@ import { useUnistyles } from "react-native-unistyles";
 
 import { GlassSurface } from "@/components/GlassSurface";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   MapClusters,
   MapControls,
@@ -31,6 +32,8 @@ export interface ExploreMapViewProps {
   userCoordinate?: LngLat | null;
   activeCityLabel: string;
   onOpenCityPicker: () => void;
+  onOpenFilters?: () => void;
+  activeFilterCount?: number;
   onLocatePress?: () => void;
   onCameraSettled?: (
     camera: Camera,
@@ -58,6 +61,8 @@ export function ExploreMapView({
   userCoordinate = null,
   activeCityLabel,
   onOpenCityPicker,
+  onOpenFilters,
+  activeFilterCount = 0,
   onLocatePress,
   onCameraSettled,
   onMapPress,
@@ -171,6 +176,19 @@ export function ExploreMapView({
               ? t("map.loadingBadge")
               : t("map.countBadge", { count: places.length })}
           </Badge>
+          {onOpenFilters && (
+            <Button
+              variant={activeFilterCount > 0 ? "soft" : "outline"}
+              size="sm"
+              pill
+              color={theme.colors.brand.primary}
+              onPress={onOpenFilters}
+            >
+              {activeFilterCount > 0
+                ? t("filters.buttonCount", { count: activeFilterCount })
+                : t("filters.button")}
+            </Button>
+          )}
         </GlassSurface>
 
         {(errorMessage || isOfflineFallback) && (

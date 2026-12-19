@@ -57,7 +57,7 @@
 - [x] **T3.4 — Frosted-Glass Bottom Sheet & Rich Place Detail Screen** *(Depends on: T3.3)*
   - Build the three-detent ExpoKit Glass sheet, swipeable cards and Place Detail view (photo carousel, price, verdict, hours, tags, menu, external links, visit log).
   - At each sheet height, tap a pin and verify its card appears. Swipe to another card and verify its pin stays visible above the sheet. Resize the sheet and confirm the same place stays selected.
-- [ ] **T3.5 — Multi-Filter Search, Unity LevelPlay Banner & Live EN/ES Switcher** *(Depends on: T3.4)*
+- [x] **T3.5 — Multi-Filter Search, Unity LevelPlay Banner & Live EN/ES Switcher** *(Depends on: T3.4)*
   - Full filter sheet (Category, Activities, Custom Tags, Budget slider, Status, Open Now), Settings screen with live `es-419` / `en-US` toggle & Dark/Light mode, policy-compliant `AdBannerSlot` (Unity LevelPlay). Verify tile credits remain visible at all three sheet positions with and without ads.
   - Filter out the selected place and verify the pin and card selection clear together. Check that Glass controls, labels and tile credits remain legible over light and dark maps with reduced transparency on and off.
 - [ ] **🛑 HUMAN CHECKPOINT 3:** Open Checkpoint 3 PR, confirm CI passes, pause for human review & merge.

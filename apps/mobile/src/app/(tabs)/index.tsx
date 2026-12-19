@@ -8,8 +8,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUnistyles } from "react-native-unistyles";
 
 import { GlassSurface } from "@/components/GlassSurface";
+import { AdBannerSlot } from "@/components/ads/AdBannerSlot";
 import { ExploreGlassSheet } from "@/components/map/ExploreGlassSheet";
 import { ExploreMapView } from "@/components/map/ExploreMapView";
+import { PlaceFilterSheet } from "@/components/map/PlaceFilterSheet";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { GlassBackdrop } from "@/components/ui/glass";
@@ -22,6 +24,11 @@ import {
   getCityPresetByName,
   type CityPreset,
 } from "@/features/map/cityPresets";
+import {
+  DEFAULT_PLACE_FILTERS,
+  countActiveFilters,
+  type PlaceFilters,
+} from "@/features/map/placeFilters";
 import {
   getAllSheetDetentHeights,
   resolveSelectionAfterPlacesUpdate,
@@ -49,6 +56,14 @@ export default function ExploreScreen() {
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
   const [sheetDetent, setSheetDetent] = useState<SheetDetent>("collapsed");
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [filters, setFilters] = useState<PlaceFilters>(DEFAULT_PLACE_FILTERS);
+  const [adHeight, setAdHeight] = useState(0);
+
+  const activeFilterCount = useMemo(
+    () => countActiveFilters(filters),
+    [filters]
+  );
 
   const {
     places,
@@ -57,7 +72,7 @@ export default function ExploreScreen() {
     isOfflineFallback,
     hasFetchedOnce,
     searchViewport,
-  } = useViewportPlaces();
+  } = useViewportPlaces(filters);
 
   const initialCamera: Camera = useMemo(
     () => ({
@@ -80,11 +95,11 @@ export default function ExploreScreen() {
   const contentInset = useMemo(
     () => ({
       top: topBarOffset + 76,
-      bottom: tabBarBottomOffset + sheetHeights[sheetDetent] + 8,
+      bottom: tabBarBottomOffset + sheetHeights[sheetDetent] + adHeight + 8,
       left: 0,
       right: 0,
     }),
-    [topBarOffset, tabBarBottomOffset, sheetHeights, sheetDetent]
+    [topBarOffset, tabBarBottomOffset, sheetHeights, sheetDetent, adHeight]
   );
 
   const cityOptions = useMemo(
@@ -238,6 +253,11 @@ export default function ExploreScreen() {
             void triggerImpactHaptic();
             setCityPickerOpen(true);
           }}
+          onOpenFilters={() => {
+            void triggerImpactHaptic();
+            setFilterSheetOpen(true);
+          }}
+          activeFilterCount={activeFilterCount}
           onLocatePress={() => {
             void triggerImpactHaptic();
             void centerOnGps(true);
@@ -261,8 +281,22 @@ export default function ExploreScreen() {
           heights={sheetHeights}
           bottomOffset={tabBarBottomOffset}
           isOfflineFallback={isOfflineFallback}
+          footer={
+            <AdBannerSlot
+              placement="explore-sheet"
+              isOffline={isOfflineFallback}
+              onHeightChange={setAdHeight}
+            />
+          }
         />
       </GlassBackdrop>
+
+      <PlaceFilterSheet
+        visible={filterSheetOpen}
+        filters={filters}
+        onApply={setFilters}
+        onClose={() => setFilterSheetOpen(false)}
+      />
 
       <Modal
         visible={cityPickerOpen}

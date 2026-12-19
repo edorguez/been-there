@@ -3,6 +3,11 @@ import type { Place } from "@been-there/api-client";
 
 import { useAppAuth } from "@/features/auth/AuthProvider";
 import { createMobileApiClient } from "@/lib/apiClient";
+import {
+  DEFAULT_PLACE_FILTERS,
+  filtersToQueryParams,
+  type PlaceFilters,
+} from "./placeFilters";
 import { boundsToQueryParams, type ViewportBounds } from "./viewportBounds";
 import { createViewportSearchController } from "./viewportSearchController";
 
@@ -17,7 +22,9 @@ export interface UseViewportPlacesResult {
   searchViewport: (bounds: ViewportBounds) => void;
 }
 
-export function useViewportPlaces(): UseViewportPlacesResult {
+export function useViewportPlaces(
+  filters: PlaceFilters = DEFAULT_PLACE_FILTERS
+): UseViewportPlacesResult {
   const { getToken, isConfigured } = useAppAuth();
   const [places, setPlaces] = useState<Place[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -26,8 +33,11 @@ export function useViewportPlaces(): UseViewportPlacesResult {
   const [hasFetchedOnce, setHasFetchedOnce] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPlacesRef = useRef<Place[]>([]);
+  const lastBoundsRef = useRef<ViewportBounds | null>(null);
 
   const client = useMemo(() => createMobileApiClient(getToken), [getToken]);
+
+  const filterQuery = useMemo(() => filtersToQueryParams(filters), [filters]);
 
   const controller = useMemo(
     () =>
@@ -37,6 +47,7 @@ export function useViewportPlaces(): UseViewportPlacesResult {
           params: {
             query: {
               ...query,
+              ...filterQuery,
               limit: 200,
             },
           },
@@ -46,7 +57,7 @@ export function useViewportPlaces(): UseViewportPlacesResult {
         }
         return data?.items ?? [];
       }),
-    [client]
+    [client, filterQuery]
   );
 
   useEffect(() => {
@@ -58,11 +69,9 @@ export function useViewportPlaces(): UseViewportPlacesResult {
     };
   }, [controller]);
 
-  const searchViewport = useCallback(
+  const executeSearch = useCallback(
     (bounds: ViewportBounds) => {
       if (!isConfigured) {
-        setHasFetchedOnce(true);
-        setIsLoading(false);
         return;
       }
 
@@ -94,12 +103,26 @@ export function useViewportPlaces(): UseViewportPlacesResult {
     [controller, isConfigured]
   );
 
+  const searchViewport = useCallback(
+    (bounds: ViewportBounds) => {
+      lastBoundsRef.current = bounds;
+      executeSearch(bounds);
+    },
+    [executeSearch]
+  );
+
+  useEffect(() => {
+    if (lastBoundsRef.current) {
+      executeSearch(lastBoundsRef.current);
+    }
+  }, [executeSearch]);
+
   return {
     places,
     isLoading,
     error,
     isOfflineFallback,
-    hasFetchedOnce,
+    hasFetchedOnce: isConfigured ? hasFetchedOnce : true,
     searchViewport,
   };
 }

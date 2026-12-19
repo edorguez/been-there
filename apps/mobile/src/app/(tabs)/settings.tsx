@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { UnistylesRuntime, useUnistyles } from "react-native-unistyles";
 
 import { GlassSurface } from "@/components/GlassSurface";
+import { AdBannerSlot } from "@/components/ads/AdBannerSlot";
 import { HalftoneBackdrop } from "@/components/HalftoneBackdrop";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
@@ -211,6 +212,8 @@ export default function SettingsScreen() {
               </Button>
             )}
           </GlassSurface>
+
+          <AdBannerSlot placement="settings" />
         </ScrollView>
       </GlassBackdrop>
     </View>

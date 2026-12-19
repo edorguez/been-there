@@ -211,8 +211,40 @@
   "lists": {
     "title": "Listas Personales",
     "subtitle": "Colecciones curadas para citas, días lluviosos y planes de viernes.",
-    "emptyTitle": "Colecciones llegan en Fase 4",
-    "emptyBody": "Tus listas guardadas se sincronizarán con el backend PostGIS de la Fase 2."
+    "emptyTitle": "Aún no tienes listas",
+    "emptyBody": "Toca Nueva Lista para agrupar tus lugares favoritos.",
+    "newButton": "+ Nueva Lista",
+    "createTitle": "Crear una lista",
+    "namePlaceholder": "ej. Plan de Cita",
+    "descPlaceholder": "Nota opcional…",
+    "createSubmit": "Crear lista",
+    "createdToast": "¡Lista creada!",
+    "countBadge": "{{count}} lugares",
+    "detailEmptyTitle": "Esta lista está vacía",
+    "detailEmptyBody": "Abre cualquier lugar y toca Guardar en lista.",
+    "removePlace": "Quitar",
+    "removedToast": "Quitado de la lista",
+    "errorLoad": "No pudimos cargar tus listas.",
+    "errorCreate": "No pudimos crear la lista.",
+    "previewNotice": "Configura Clerk y la API para guardar listas.",
+    "saveToList": "Guardar en lista",
+    "savedToList": "¡Guardado en {{name}}!"
+  },
+  "tonight": {
+    "pickForUs": "🎲 Elige por nosotros",
+    "rouletteTitle": "El plan de hoy",
+    "spinning": "Girando…",
+    "winnerBadge": "¡Elegido!",
+    "viewWinner": "Ver lugar",
+    "spinAgain": "Girar otra vez",
+    "emptyCandidates": "No hay lugares para este mood aún.",
+    "moods": {
+      "open_now": "Abierto ahora",
+      "drinks": "Tragos",
+      "dinner": "Cena",
+      "party": "Rumba",
+      "chill": "Tranqui"
+    }
   },
   "settings": {
     "title": "Ajustes",

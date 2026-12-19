@@ -12,6 +12,7 @@ import { AdBannerSlot } from "@/components/ads/AdBannerSlot";
 import { ExploreGlassSheet } from "@/components/map/ExploreGlassSheet";
 import { ExploreMapView } from "@/components/map/ExploreMapView";
 import { PlaceFilterSheet } from "@/components/map/PlaceFilterSheet";
+import { PickForUsModal } from "@/components/tonight/PickForUsModal";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { GlassBackdrop } from "@/components/ui/glass";
@@ -35,6 +36,11 @@ import {
   type SheetDetent,
 } from "@/features/map/sheetSelection";
 import { useViewportPlaces } from "@/features/map/useViewportPlaces";
+import {
+  TONIGHT_MOODS,
+  doesPlaceMatchMood,
+  type TonightMood,
+} from "@/features/tonight/roulette";
 import { cameraToViewportBounds } from "@/features/map/viewportBounds";
 import {
   getFallbackCity,
@@ -58,11 +64,22 @@ export default function ExploreScreen() {
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [filters, setFilters] = useState<PlaceFilters>(DEFAULT_PLACE_FILTERS);
+  const [tonightMood, setTonightMood] = useState<TonightMood | null>(null);
+  const [rouletteOpen, setRouletteOpen] = useState(false);
   const [adHeight, setAdHeight] = useState(0);
 
   const activeFilterCount = useMemo(
     () => countActiveFilters(filters),
     [filters]
+  );
+
+  const moodOptions = useMemo(
+    () =>
+      TONIGHT_MOODS.map((mood) => ({
+        value: mood,
+        label: t(`tonight.moods.${mood}`),
+      })),
+    [t]
   );
 
   const {
@@ -91,6 +108,15 @@ export default function ExploreScreen() {
   const effectiveSelectedPlaceId = useMemo(
     () => resolveSelectionAfterPlacesUpdate(selectedPlaceId, places),
     [selectedPlaceId, places]
+  );
+  const rouletteCandidates = useMemo(
+    () => places.filter((p) => doesPlaceMatchMood(p, tonightMood)),
+    [places, tonightMood]
+  );
+  const isPlaceDimmed = useCallback(
+    (place: Place) =>
+      tonightMood !== null && !doesPlaceMatchMood(place, tonightMood),
+    [tonightMood]
   );
   const contentInset = useMemo(
     () => ({
@@ -261,6 +287,39 @@ export default function ExploreScreen() {
             void triggerImpactHaptic();
             router.push(`/place/editor?mode=gps&city=${encodeURIComponent(activeCity.name)}`);
           }}
+          isPlaceDimmed={isPlaceDimmed}
+          topExtra={
+            <View style={{ gap: 8 }}>
+              <ChipGroup
+                options={moodOptions}
+                value={tonightMood ? [tonightMood] : []}
+                onValueChange={(next) => {
+                  void triggerSelectionHaptic();
+                  setTonightMood((next[0] as TonightMood | undefined) ?? null);
+                }}
+                accent={theme.colors.brand.accent}
+                variant="soft"
+                size="sm"
+                scrollable
+              />
+              {places.length > 0 && (
+                <View style={{ alignSelf: "flex-start" }}>
+                  <Button
+                    variant="soft"
+                    size="sm"
+                    pill
+                    color={theme.colors.brand.accent}
+                    onPress={() => {
+                      void triggerImpactHaptic();
+                      setRouletteOpen(true);
+                    }}
+                  >
+                    {t("tonight.pickForUs")}
+                  </Button>
+                </View>
+              )}
+            </View>
+          }
           activeFilterCount={activeFilterCount}
           onLocatePress={() => {
             void triggerImpactHaptic();
@@ -300,6 +359,20 @@ export default function ExploreScreen() {
         filters={filters}
         onApply={setFilters}
         onClose={() => setFilterSheetOpen(false)}
+      />
+
+      <PickForUsModal
+        visible={rouletteOpen}
+        candidates={rouletteCandidates}
+        onClose={() => setRouletteOpen(false)}
+        onSelectWinner={(winner) => {
+          setRouletteOpen(false);
+          setSelectedPlaceId(winner.id);
+          mapRef.current?.easeTo({
+            center: [winner.longitude, winner.latitude],
+          });
+          router.push(`/place/${winner.id}`);
+        }}
       />
 
       <Modal

@@ -34,6 +34,8 @@ export interface ExploreMapViewProps {
   onOpenCityPicker: () => void;
   onOpenFilters?: () => void;
   onQuickAdd?: () => void;
+  isPlaceDimmed?: (place: Place) => boolean;
+  topExtra?: React.ReactNode;
   activeFilterCount?: number;
   onLocatePress?: () => void;
   onCameraSettled?: (
@@ -64,6 +66,8 @@ export function ExploreMapView({
   onOpenCityPicker,
   onOpenFilters,
   onQuickAdd,
+  isPlaceDimmed,
+  topExtra,
   activeFilterCount = 0,
   onLocatePress,
   onCameraSettled,
@@ -142,6 +146,7 @@ export function ExploreMapView({
               <PlacePhotoPin
                 place={place}
                 selected={place.id === selectedPlaceId}
+                dimmed={isPlaceDimmed?.(place) ?? false}
               />
             </MapMarker>
           )}
@@ -208,6 +213,8 @@ export function ExploreMapView({
             <Text style={styles.noticeText}>{t("map.emptyViewport")}</Text>
           </GlassSurface>
         )}
+
+        {topExtra}
 
         {onQuickAdd && (
           <View style={{ alignSelf: "flex-start" }}>

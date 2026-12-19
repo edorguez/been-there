@@ -73,7 +73,7 @@
   - Backend Google Places API (New) proxy with Redis caching (minimizing API cost), share-link URL resolver, fallback Google photo import, mobile search-to-prefill & Share Sheet deep link.
 - [x] **T4.3 — AI Instagram Screenshot & Menu Parser (Gemini Vision)** *(Depends on: T4.1)*
   - River async background job calling Gemini Flash Vision on uploaded IG/menu screenshot -> returns structured place draft (name, zona, hours, activities, avg USD price) for 1-tap user confirmation.
-- [ ] **T4.4 — "Tonight Mode", Animated "Pick for Us" Roulette & Personal Lists** *(Depends on: T4.1)*
+- [x] **T4.4 — "Tonight Mode", Animated "Pick for Us" Roulette & Personal Lists** *(Depends on: T4.1)*
   - Quick mood filter mode dimming non-matching map pins, tactile haptic roulette card reveal, and full Personal Lists / Collections UI.
 - [ ] **🛑 HUMAN CHECKPOINT 4:** Open Checkpoint 4 PR, confirm CI passes, pause for human review & merge.
 

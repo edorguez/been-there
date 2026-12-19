@@ -211,8 +211,40 @@
   "lists": {
     "title": "Personal Lists",
     "subtitle": "Curated collections for date night, rainy days, and Friday plans.",
-    "emptyTitle": "Collections land in Phase 4",
-    "emptyBody": "Your saved lists will sync directly with the Phase 2 PostGIS backend."
+    "emptyTitle": "No lists yet",
+    "emptyBody": "Tap New List to group your favorite spots into collections.",
+    "newButton": "+ New List",
+    "createTitle": "Create a List",
+    "namePlaceholder": "e.g. Date Night",
+    "descPlaceholder": "Optional note…",
+    "createSubmit": "Create List",
+    "createdToast": "List created!",
+    "countBadge": "{{count}} spots",
+    "detailEmptyTitle": "This list is empty",
+    "detailEmptyBody": "Open any spot and tap Save to List to add it here.",
+    "removePlace": "Remove",
+    "removedToast": "Removed from list",
+    "errorLoad": "Couldn't load lists right now.",
+    "errorCreate": "Couldn't create list.",
+    "previewNotice": "Connect Clerk & API env vars to save lists.",
+    "saveToList": "Save to List",
+    "savedToList": "Saved to {{name}}!"
+  },
+  "tonight": {
+    "pickForUs": "🎲 Pick for Us",
+    "rouletteTitle": "Tonight's Pick",
+    "spinning": "Spinning…",
+    "winnerBadge": "Winner!",
+    "viewWinner": "View Spot",
+    "spinAgain": "Spin Again",
+    "emptyCandidates": "No spots match this mood yet.",
+    "moods": {
+      "open_now": "Open Now",
+      "drinks": "Drinks",
+      "dinner": "Dinner",
+      "party": "Party",
+      "chill": "Chill"
+    }
   },
   "settings": {
     "title": "Settings",

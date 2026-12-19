@@ -89,4 +89,48 @@
   - Generate brand icon/adaptive icon (`logo-design` skill) and exportable iOS & Android store screenshots (`app-store-screenshots` skill) + EAS production build profiles.
 - [x] **T5.3 — E2E Verification & Production Hetzner VPS Deployment Stack** *(Depends on: T5.2)*
   - Production `docker-compose.prod.yml`, `Caddyfile` (auto HTTPS), automated daily Postgres -> Cloudflare R2 backup script, GitHub Actions release build, and Hetzner deployment runbook (`deployment-ops` skill).
-- [ ] **🛑 HUMAN CHECKPOINT 5:** Open Checkpoint 5 PR, confirm CI passes, final launch sign-off!
+- [x] **🛑 HUMAN CHECKPOINT 5** — [PR #6](https://github.com/edorguez/been-there/pull/6) passed CI and merged into `main`.
+
+---
+
+## Phase 6 — Automated E2E Testing (Playwright), Hardening & Store Assets
+**Branch:** `feat/phase-6-e2e-and-store-prep`
+
+- [ ] **T6.1 — Playwright E2E Suite (Expo Web) & GitHub Actions CI Job** *(Depends on: Checkpoint 5)*
+  - Configure Playwright against `apps/mobile` web export (`expo export --platform web`).
+  - Cover core journeys: onboarding walkthrough -> preview/auth gate -> Explore map & city switch -> 3-detent sheet & filters -> Tonight Mode roulette -> Settings (`es-419` / `en-US`, Light/Dark, Reduced Transparency, Halftone Cyan preset).
+  - Add a free Ubuntu Playwright job to `.github/workflows/ci.yml` with trace/screenshot artifacts on failure.
+- [ ] **T6.2 — SDK Hardening & Native Dev Build QA Pass** *(Depends on: T6.1)*
+  - Migrate `@clerk/clerk-expo` -> `@clerk/expo` (removes deprecation warning).
+  - Run iOS & Android Dev Builds (`npx expo run:ios` / `run:android`), verify native Liquid Glass, Android `BlurTargetView`, GPS/ATT prompts, camera/gallery upload, and offline airplane-mode persistence.
+- [ ] **T6.3 — Final Store PNG Exports & EAS Builds** *(Depends on: T6.2)*
+  - Rasterize `apps/mobile/assets/logo-master.svg` into final store PNGs (`icon.png`, Android adaptive foreground/background, splash, favicon).
+  - Capture & export the 6-slide bilingual (`en-US` & `es-419`) App Store & Google Play screenshots + `1024×500` feature graphics.
+  - Verify `eas build --profile preview` for iOS & Android.
+- [ ] **🛑 HUMAN CHECKPOINT 6:** Open Checkpoint 6 PR, confirm CI (including Playwright) is green, pause for review & merge.
+
+---
+
+## Phase 7 — Production Launch (Hetzner VPS), Backups & Monitoring
+**Branch:** `feat/phase-7-prod-launch`
+
+- [ ] **T7.1 — Hetzner US-East VPS Provisioning & Caddy Auto-HTTPS** *(Depends on: Checkpoint 6)*
+  - Provision Hetzner VPS (~$4.50/mo), harden UFW (`22/80/443`), configure DNS for `api.<domain>`, and deploy `deploy/docker-compose.prod.yml` with production `.env` (`CLERK_PEM_PUBLIC_KEY` RS256, Cloudflare R2, Google Places, Gemini).
+  - Verify `GET https://api.<domain>/v1/health` returns `postgres: ok` and `redis: ok`.
+- [ ] **T7.2 — Cloudflare R2 Backups & Restore Drill** *(Depends on: T7.1)*
+  - Configure private R2 backup bucket with 14-day lifecycle rule, enable daily cron for `deploy/backup-postgres-r2.sh`, and run one verified `pg_restore` drill into a staging container.
+- [ ] **T7.3 — Production Observability & Store Submission** *(Depends on: T7.2)*
+  - Add free-tier uptime checks on `/v1/health` and mobile/API error tracking (e.g., Sentry free tier).
+  - Ship `eas build --profile production` to **TestFlight** and **Google Play Internal Testing**, verify live production tile provider & Unity LevelPlay policy compliance, then promote to public release.
+- [ ] **🛑 HUMAN CHECKPOINT 7:** Final production launch sign-off!
+
+---
+
+## Phase 8 — Web App (`apps/web/`) & Shared UI Reuse *(Post-Launch)*
+**Branch:** `feat/phase-8-web-app`
+
+- [ ] **T8.1 — `apps/web/` Scaffold & Shared Theme/API Integration** *(Depends on: Checkpoint 7)*
+  - Extract reusable Halftone Cyan theme tokens into a shared workspace package and wire `packages/api-client/` + Clerk web auth.
+- [ ] **T8.2 — Web Map Explore, Lists & Cross-Browser Playwright E2E** *(Depends on: T8.1)*
+  - Build web Explore map, filters, Place Detail, and Personal Lists using compatible Glass surfaces + CSS backdrop-blur fallbacks, verified across Chromium/WebKit/Firefox with Playwright.
+- [ ] **🛑 HUMAN CHECKPOINT 8:** Open Checkpoint 8 PR, confirm CI passes, review & merge.

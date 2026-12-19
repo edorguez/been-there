@@ -926,6 +926,91 @@
         ],
         "type": "object"
       },
+      "PlaceCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/PlaceCandidate.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "address": {
+            "description": "Formatted street address",
+            "type": "string"
+          },
+          "city": {
+            "description": "Detected city name",
+            "type": "string"
+          },
+          "google_maps_url": {
+            "description": "Google Maps canonical URL",
+            "type": "string"
+          },
+          "google_place_id": {
+            "description": "Google Places ID",
+            "type": "string"
+          },
+          "latitude": {
+            "description": "WGS84 latitude",
+            "format": "double",
+            "type": "number"
+          },
+          "longitude": {
+            "description": "WGS84 longitude",
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "description": "Venue name",
+            "type": "string"
+          },
+          "neighborhood": {
+            "description": "Detected neighborhood / zona",
+            "type": "string"
+          },
+          "phone": {
+            "description": "International phone number",
+            "type": "string"
+          },
+          "photo_urls": {
+            "description": "Fallback preview photo URLs",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "price_tier": {
+            "description": "Optional price tier (1..4)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "primary_category": {
+            "description": "Suggested been-there primary category",
+            "type": "string"
+          },
+          "website": {
+            "description": "Official website URL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "city",
+          "neighborhood",
+          "latitude",
+          "longitude",
+          "primary_category"
+        ],
+        "type": "object"
+      },
       "PlacePhoto": {
         "additionalProperties": false,
         "properties": {
@@ -1235,6 +1320,61 @@
           "version",
           "timestamp",
           "dependencies"
+        ],
+        "type": "object"
+      },
+      "ResolveShareLinkInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/ResolveShareLinkInputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "url": {
+            "description": "Shared Google Maps URL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "SearchPlacesResult": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/SearchPlacesResult.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "cached": {
+            "description": "Whether results were served from Redis cache",
+            "type": "boolean"
+          },
+          "items": {
+            "description": "Matching Google Places candidates",
+            "items": {
+              "$ref": "#/components/schemas/PlaceCandidate"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "cached"
         ],
         "type": "object"
       },
@@ -1573,6 +1713,122 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/enrichment/places/search": {
+      "get": {
+        "description": "Proxies Google Places API (New) text search with a minimal field mask and 24-hour Redis caching to minimize API billing.",
+        "operationId": "search-google-places",
+        "parameters": [
+          {
+            "description": "Text query to search Google Places",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "description": "Text query to search Google Places",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional bias latitude",
+            "explode": false,
+            "in": "query",
+            "name": "lat",
+            "schema": {
+              "description": "Optional bias latitude",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional bias longitude",
+            "explode": false,
+            "in": "query",
+            "name": "lng",
+            "schema": {
+              "description": "Optional bias longitude",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchPlacesResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Search Google Places (New) with Redis caching",
+        "tags": [
+          "Enrichment"
+        ]
+      }
+    },
+    "/v1/enrichment/share-link": {
+      "post": {
+        "description": "Safely follows allowed Google Maps redirects (SSRF-protected) and extracts name and coordinates with 7-day Redis caching.",
+        "operationId": "resolve-google-maps-share-link",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveShareLinkInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCandidate"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Resolve a shared Google Maps URL into place fields",
+        "tags": [
+          "Enrichment"
+        ]
+      }
+    },
     "/v1/health": {
       "get": {
         "description": "Returns overall liveness along with PostgreSQL and Redis connectivity status.",

@@ -4,6 +4,46 @@
  */
 
 export interface paths {
+    "/v1/enrichment/places/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Google Places (New) with Redis caching
+         * @description Proxies Google Places API (New) text search with a minimal field mask and 24-hour Redis caching to minimize API billing.
+         */
+        get: operations["search-google-places"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/enrichment/share-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve a shared Google Maps URL into place fields
+         * @description Safely follows allowed Google Maps redirects (SSRF-protected) and extracts name and coordinates with 7-day Redis caching.
+         */
+        post: operations["resolve-google-maps-share-link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -757,6 +797,49 @@ export interface components {
              */
             visit_count: number;
         };
+        PlaceCandidate: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/PlaceCandidate.json
+             */
+            readonly $schema?: string;
+            /** @description Formatted street address */
+            address: string;
+            /** @description Detected city name */
+            city: string;
+            /** @description Google Maps canonical URL */
+            google_maps_url?: string;
+            /** @description Google Places ID */
+            google_place_id?: string;
+            /**
+             * Format: double
+             * @description WGS84 latitude
+             */
+            latitude: number;
+            /**
+             * Format: double
+             * @description WGS84 longitude
+             */
+            longitude: number;
+            /** @description Venue name */
+            name: string;
+            /** @description Detected neighborhood / zona */
+            neighborhood: string;
+            /** @description International phone number */
+            phone?: string;
+            /** @description Fallback preview photo URLs */
+            photo_urls?: string[] | null;
+            /**
+             * Format: int64
+             * @description Optional price tier (1..4)
+             */
+            price_tier?: number;
+            /** @description Suggested been-there primary category */
+            primary_category: string;
+            /** @description Official website URL */
+            website?: string;
+        };
         PlacePhoto: {
             /**
              * Format: uri
@@ -905,6 +988,28 @@ export interface components {
             timestamp: string;
             /** @description Semantic version of the API */
             version: string;
+        };
+        ResolveShareLinkInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ResolveShareLinkInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Shared Google Maps URL */
+            url: string;
+        };
+        SearchPlacesResult: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/SearchPlacesResult.json
+             */
+            readonly $schema?: string;
+            /** @description Whether results were served from Redis cache */
+            cached: boolean;
+            /** @description Matching Google Places candidates */
+            items: components["schemas"]["PlaceCandidate"][] | null;
         };
         Tag: {
             /**
@@ -1070,6 +1175,75 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "search-google-places": {
+        parameters: {
+            query?: {
+                /** @description Text query to search Google Places */
+                q?: string;
+                /** @description Optional bias latitude */
+                lat?: string;
+                /** @description Optional bias longitude */
+                lng?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchPlacesResult"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "resolve-google-maps-share-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveShareLinkInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceCandidate"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "get-health": {
         parameters: {
             query?: never;

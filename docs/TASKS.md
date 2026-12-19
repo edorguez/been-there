@@ -69,7 +69,7 @@
 
 - [x] **T4.1 — 5-Second GPS "I'm Here" & Manual Place Create/Edit Flow** *(Depends on: Checkpoint 3)*
   - One-tap GPS pin drop, picker using the T3.3 ExpoKit map, photo gallery/camera upload via presigned R2/MinIO URL, custom tag creation inline.
-- [ ] **T4.2 — Google Maps Search & OS Share Sheet Auto-Fill** *(Depends on: T4.1)*
+- [x] **T4.2 — Google Maps Search & OS Share Sheet Auto-Fill** *(Depends on: T4.1)*
   - Backend Google Places API (New) proxy with Redis caching (minimizing API cost), share-link URL resolver, fallback Google photo import, mobile search-to-prefill & Share Sheet deep link.
 - [ ] **T4.3 — AI Instagram Screenshot & Menu Parser (Gemini Vision)** *(Depends on: T4.1)*
   - River async background job calling Gemini Flash Vision on uploaded IG/menu screenshot -> returns structured place draft (name, zona, hours, activities, avg USD price) for 1-tap user confirmation.

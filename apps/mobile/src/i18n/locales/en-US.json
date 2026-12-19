@@ -135,6 +135,23 @@
     "errorPhotoPicker": "Couldn't open photos right now.",
     "previewSaveNotice": "Connect Clerk & API env vars to save spots to your backend."
   },
+  "import": {
+    "title": "Import from Maps",
+    "badge": "Smart Fill",
+    "openFromEditor": "Import from Google Maps",
+    "shareLinkLabel": "Paste a Google Maps Share Link",
+    "shareLinkPlaceholder": "https://maps.app.goo.gl/…",
+    "resolveButton": "Resolve Link & Prefill",
+    "searchLabel": "Search Google Places",
+    "searchPlaceholder": "e.g. Cafe Avila Caracas",
+    "searchButton": "Search Places",
+    "cachedBadge": "Cached result (API cost saved)",
+    "useCandidate": "Use This Spot",
+    "errorInvalidUrl": "Paste a valid Google Maps link.",
+    "errorResolve": "Couldn't resolve that link right now.",
+    "errorSearch": "Google Places search failed.",
+    "previewNotice": "Connect Clerk & backend env vars to search Google Maps."
+  },
   "filters": {
     "button": "Filters",
     "buttonCount": "Filters ({{count}})",

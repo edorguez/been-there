@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/edorguez/been-there/backend/internal/modules/enrichment"
 	"github.com/edorguez/been-there/backend/internal/modules/health"
 	"github.com/edorguez/been-there/backend/internal/modules/lists"
 	"github.com/edorguez/been-there/backend/internal/modules/media"
@@ -48,6 +49,7 @@ func run() error {
 	var (
 		redisPinger health.DependencyPinger
 		placesCache places.QueryCache
+		enrichCache enrichment.Cache
 	)
 	if cfg.RedisURL != "" {
 		redisClient, err := redis.NewClient(ctx, cfg.RedisURL)
@@ -61,6 +63,7 @@ func run() error {
 		}()
 		redisPinger = redisClient
 		placesCache = places.NewRedisQueryCache(redisClient)
+		enrichCache = enrichment.NewRedisCache(redisClient)
 		logger.Info("connected to redis")
 	}
 
@@ -122,16 +125,23 @@ func run() error {
 		return fmt.Errorf("initialize clerk jwt verifier: %w", err)
 	}
 
+	var placesProvider enrichment.PlacesProvider
+	if gp := enrichment.NewGooglePlacesClient(cfg.GooglePlacesAPIKey); gp != nil {
+		placesProvider = gp
+	}
+	enrichmentSvc := enrichment.NewService(placesProvider, enrichCache)
+
 	handler, _ := httpserver.New(httpserver.Dependencies{
-		AllowedOrigins: cfg.CORSAllowedOrigins,
-		HealthService:  health.NewService(httpserver.APIVersion, pgPinger, redisPinger),
-		UserService:    userSvc,
-		TagsService:    tagsSvc,
-		PlacesService:  placesSvc,
-		ListsService:   listsSvc,
-		MediaService:   mediaSvc,
-		TokenVerifier:  jwtVerifier,
-		Logger:         logger,
+		AllowedOrigins:    cfg.CORSAllowedOrigins,
+		HealthService:     health.NewService(httpserver.APIVersion, pgPinger, redisPinger),
+		UserService:       userSvc,
+		TagsService:       tagsSvc,
+		PlacesService:     placesSvc,
+		ListsService:      listsSvc,
+		MediaService:      mediaSvc,
+		EnrichmentService: enrichmentSvc,
+		TokenVerifier:     jwtVerifier,
+		Logger:            logger,
 	})
 
 	srv := &http.Server{

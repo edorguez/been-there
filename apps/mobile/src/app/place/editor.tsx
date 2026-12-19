@@ -46,15 +46,20 @@ import {
   type PlaceFormValues,
   type PlaceVerdict,
 } from "@/features/places/placeForm";
+import {
+  candidateToPlaceFormValues,
+  type PlaceCandidate,
+} from "@/features/places/shareLink";
 import { createMobileApiClient } from "@/lib/apiClient";
 import { triggerImpactHaptic, triggerSelectionHaptic } from "@/lib/haptics";
 import { styles } from "./editor.styles";
 
 export default function PlaceEditorScreen() {
-  const { id, mode, city } = useLocalSearchParams<{
+  const { id, mode, city, prefill } = useLocalSearchParams<{
     id?: string;
     mode?: string;
     city?: string;
+    prefill?: string;
   }>();
   const isEditing = Boolean(id);
   const isGpsMode = mode === "gps" && !isEditing;
@@ -67,14 +72,23 @@ export default function PlaceEditorScreen() {
 
   const initialPreset = useMemo(() => getCityPresetByName(city), [city]);
 
-  const [values, setValues] = useState<PlaceFormValues>(() =>
-    createDefaultPlaceForm({
+  const [values, setValues] = useState<PlaceFormValues>(() => {
+    const base = createDefaultPlaceForm({
       mode: isGpsMode ? "gps" : "manual",
       city: initialPreset.name,
       latitude: initialPreset.center[1],
       longitude: initialPreset.center[0],
-    })
-  );
+    });
+    if (prefill && !isEditing) {
+      try {
+        const parsed = JSON.parse(decodeURIComponent(prefill)) as PlaceCandidate;
+        return candidateToPlaceFormValues(parsed, base);
+      } catch {
+        return base;
+      }
+    }
+    return base;
+  });
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [customTagText, setCustomTagText] = useState("");
   const [stagedPhotos, setStagedPhotos] = useState<StagedPhoto[]>([]);
@@ -381,6 +395,18 @@ export default function PlaceEditorScreen() {
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
+              {!isEditing && (
+                <Button
+                  variant="outline"
+                  pill
+                  block
+                  color={theme.colors.brand.primary}
+                  onPress={() => router.push("/import")}
+                >
+                  {t("import.openFromEditor")}
+                </Button>
+              )}
+
               <GlassSurface style={styles.section}>
                 <Text style={styles.sectionLabel}>{t("editor.nameLabel")}</Text>
                 <TextInput

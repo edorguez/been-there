@@ -135,6 +135,23 @@
     "errorPhotoPicker": "No pudimos abrir tus fotos.",
     "previewSaveNotice": "Configura Clerk y la API para guardar lugares en tu backend."
   },
+  "import": {
+    "title": "Importar de Maps",
+    "badge": "Auto-llenado",
+    "openFromEditor": "Importar desde Google Maps",
+    "shareLinkLabel": "Pega un enlace de Google Maps",
+    "shareLinkPlaceholder": "https://maps.app.goo.gl/…",
+    "resolveButton": "Resolver y prellenar",
+    "searchLabel": "Buscar en Google Places",
+    "searchPlaceholder": "ej. Café Ávila Caracas",
+    "searchButton": "Buscar lugares",
+    "cachedBadge": "Desde caché (sin costo de API)",
+    "useCandidate": "Usar este lugar",
+    "errorInvalidUrl": "Pega un enlace válido de Google Maps.",
+    "errorResolve": "No pudimos resolver ese enlace.",
+    "errorSearch": "Falló la búsqueda en Google Places.",
+    "previewNotice": "Configura Clerk y el backend para buscar en Google Maps."
+  },
   "filters": {
     "button": "Filtros",
     "buttonCount": "Filtros ({{count}})",

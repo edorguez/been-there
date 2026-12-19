@@ -11,6 +11,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 
+	"github.com/edorguez/been-there/backend/internal/modules/enrichment"
 	"github.com/edorguez/been-there/backend/internal/modules/health"
 	"github.com/edorguez/been-there/backend/internal/modules/lists"
 	"github.com/edorguez/been-there/backend/internal/modules/media"
@@ -32,9 +33,10 @@ type Dependencies struct {
 	UserService    *users.Service
 	TagsService    *tags.Service
 	PlacesService  *places.Service
-	ListsService   *lists.Service
-	MediaService   *media.Service
-	TokenVerifier  auth.TokenVerifier
+	ListsService      *lists.Service
+	MediaService      *media.Service
+	EnrichmentService *enrichment.Service
+	TokenVerifier     auth.TokenVerifier
 	Logger         *slog.Logger
 }
 
@@ -89,6 +91,7 @@ func New(deps Dependencies) (http.Handler, huma.API) {
 	places.RegisterRoutes(api, deps.PlacesService, authMiddleware)
 	lists.RegisterRoutes(api, deps.ListsService, authMiddleware)
 	media.RegisterRoutes(api, deps.MediaService, authMiddleware)
+	enrichment.RegisterRoutes(api, deps.EnrichmentService, authMiddleware)
 
 	return router, api
 }

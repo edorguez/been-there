@@ -59,6 +59,40 @@
     "zoomOut": "Alejar",
     "locateMe": "Centrar en mi ubicación"
   },
+  "sheet": {
+    "title": "{{count}} lugares en el mapa",
+    "cachedTitle": "{{count}} lugares en caché",
+    "resizeLabel": "Cambiar altura del panel",
+    "openNow": "Abierto ahora",
+    "viewDetails": "Toca de nuevo para detalles",
+    "emptyTitle": "Aún no hay lugares en esta zona",
+    "emptyBody": "Mueve el mapa, elige otra ciudad o guarda tu primer lugar en la Fase 4.",
+    "detent": {
+      "collapsed": "Mínimo",
+      "half": "Medio",
+      "expanded": "Amplio"
+    }
+  },
+  "placeDetail": {
+    "back": "Atrás",
+    "errorTitle": "No pudimos cargar este lugar",
+    "errorBody": "Revisa tu conexión o vuelve al mapa e intenta de nuevo.",
+    "pricePerPerson": "{{amount}} / persona",
+    "visits": "{{count}} visitas",
+    "openNow": "Abierto ahora",
+    "closedNow": "Cerrado",
+    "hoursTitle": "Horario",
+    "tagsTitle": "Etiquetas y atributos",
+    "notesTitle": "Notas personales",
+    "menuTitle": "Menú",
+    "openMenu": "Abrir menú digital",
+    "linksTitle": "Enlaces y contacto",
+    "linkGoogleMaps": "Google Maps",
+    "linkInstagram": "Instagram",
+    "linkWhatsApp": "WhatsApp",
+    "linkPhone": "Llamar",
+    "linkWebsite": "Sitio web"
+  },
   "lists": {
     "title": "Listas Personales",
     "subtitle": "Colecciones curadas para citas, días lluviosos y planes de viernes.",

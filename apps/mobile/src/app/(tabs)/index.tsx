@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Text, View } from "react-native";
+import { Modal, Text, View, useWindowDimensions } from "react-native";
 import type { Place } from "@been-there/api-client";
 import * as Location from "expo-location";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUnistyles } from "react-native-unistyles";
 
 import { GlassSurface } from "@/components/GlassSurface";
+import { ExploreGlassSheet } from "@/components/map/ExploreGlassSheet";
 import { ExploreMapView } from "@/components/map/ExploreMapView";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
@@ -20,6 +22,11 @@ import {
   getCityPresetByName,
   type CityPreset,
 } from "@/features/map/cityPresets";
+import {
+  getAllSheetDetentHeights,
+  resolveSelectionAfterPlacesUpdate,
+  type SheetDetent,
+} from "@/features/map/sheetSelection";
 import { useViewportPlaces } from "@/features/map/useViewportPlaces";
 import { cameraToViewportBounds } from "@/features/map/viewportBounds";
 import {
@@ -32,12 +39,15 @@ import { styles } from "./index.styles";
 export default function ExploreScreen() {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { height: screenHeight } = useWindowDimensions();
   const mapRef = useRef<MapViewHandle | null>(null);
 
   const [activeCity, setActiveCity] = useState<CityPreset>(DEFAULT_CITY_PRESET);
   const [userCoordinate, setUserCoordinate] = useState<LngLat | null>(null);
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
+  const [sheetDetent, setSheetDetent] = useState<SheetDetent>("collapsed");
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
 
   const {
@@ -58,14 +68,23 @@ export default function ExploreScreen() {
   );
 
   const topBarOffset = Math.max(insets.top, 12) + 8;
+  const tabBarBottomOffset = Math.max(insets.bottom, 12) + GLASS_TAB_BAR_HEIGHT + 12;
+  const sheetHeights = useMemo(
+    () => getAllSheetDetentHeights(screenHeight, tabBarBottomOffset),
+    [screenHeight, tabBarBottomOffset]
+  );
+  const effectiveSelectedPlaceId = useMemo(
+    () => resolveSelectionAfterPlacesUpdate(selectedPlaceId, places),
+    [selectedPlaceId, places]
+  );
   const contentInset = useMemo(
     () => ({
       top: topBarOffset + 76,
-      bottom: Math.max(insets.bottom, 12) + GLASS_TAB_BAR_HEIGHT + 12,
+      bottom: tabBarBottomOffset + sheetHeights[sheetDetent] + 8,
       left: 0,
       right: 0,
     }),
-    [topBarOffset, insets.bottom]
+    [topBarOffset, tabBarBottomOffset, sheetHeights, sheetDetent]
   );
 
   const cityOptions = useMemo(
@@ -173,6 +192,13 @@ export default function ExploreScreen() {
     [searchViewport]
   );
 
+  const handleOpenPlaceDetail = useCallback(
+    (place: Place) => {
+      router.push(`/place/${place.id}`);
+    },
+    [router]
+  );
+
   const handleSelectPlace = useCallback((place: Place) => {
     setSelectedPlaceId(place.id);
     mapRef.current?.easeTo({
@@ -203,7 +229,7 @@ export default function ExploreScreen() {
         <ExploreMapView
           mapRef={mapRef}
           places={places}
-          selectedPlaceId={selectedPlaceId}
+          selectedPlaceId={effectiveSelectedPlaceId}
           onSelectPlace={handleSelectPlace}
           initialCamera={initialCamera}
           userCoordinate={userCoordinate}
@@ -223,6 +249,18 @@ export default function ExploreScreen() {
           isOfflineFallback={isOfflineFallback}
           hasFetchedOnce={hasFetchedOnce}
           errorMessage={error}
+        />
+
+        <ExploreGlassSheet
+          places={places}
+          selectedPlaceId={effectiveSelectedPlaceId}
+          onSelectPlace={handleSelectPlace}
+          onOpenPlaceDetail={handleOpenPlaceDetail}
+          detent={sheetDetent}
+          onDetentChange={setSheetDetent}
+          heights={sheetHeights}
+          bottomOffset={tabBarBottomOffset}
+          isOfflineFallback={isOfflineFallback}
         />
       </GlassBackdrop>
 

@@ -59,6 +59,40 @@
     "zoomOut": "Zoom out",
     "locateMe": "Center on my location"
   },
+  "sheet": {
+    "title": "{{count}} spots in view",
+    "cachedTitle": "{{count}} cached spots",
+    "resizeLabel": "Change sheet height",
+    "openNow": "Open Now",
+    "viewDetails": "Tap again for details",
+    "emptyTitle": "Nothing saved in this view yet",
+    "emptyBody": "Pan the map, pick another city, or add your first spot in Phase 4.",
+    "detent": {
+      "collapsed": "Peek",
+      "half": "Half",
+      "expanded": "Expanded"
+    }
+  },
+  "placeDetail": {
+    "back": "Back",
+    "errorTitle": "Couldn't load this spot",
+    "errorBody": "Check your connection or return to the map and try again.",
+    "pricePerPerson": "{{amount}} / person",
+    "visits": "{{count}} visits",
+    "openNow": "Open Now",
+    "closedNow": "Closed",
+    "hoursTitle": "Opening Hours",
+    "tagsTitle": "Tags & Attributes",
+    "notesTitle": "Personal Notes",
+    "menuTitle": "Menu",
+    "openMenu": "Open Digital Menu",
+    "linksTitle": "Links & Contact",
+    "linkGoogleMaps": "Google Maps",
+    "linkInstagram": "Instagram",
+    "linkWhatsApp": "WhatsApp",
+    "linkPhone": "Call",
+    "linkWebsite": "Website"
+  },
   "lists": {
     "title": "Personal Lists",
     "subtitle": "Curated collections for date night, rainy days, and Friday plans.",

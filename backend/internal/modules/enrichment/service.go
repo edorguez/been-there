@@ -63,8 +63,9 @@ func (s *Service) CreateScreenshotJob(ctx context.Context, userID uuid.UUID, sou
 		return EnrichmentJob{}, err
 	}
 
+	bgCtx := context.WithoutCancel(ctx)
 	go func(j EnrichmentJob) {
-		workerCtx, cancel := context.WithTimeout(context.Background(), 35*time.Second)
+		workerCtx, cancel := context.WithTimeout(bgCtx, 35*time.Second)
 		defer cancel()
 		RunScreenshotExtraction(workerCtx, s.jobRepo, s.vision, j)
 	}(job)

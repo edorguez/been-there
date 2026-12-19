@@ -29,7 +29,20 @@
     },
     "plugins": [
       "expo-localization",
-      "expo-router"
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "been-there uses your location to center the map on your current city and help you save spots nearby."
+        }
+      ],
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "This identifier will be used to deliver relevant ads and keep been-there free."
+        }
+      ]
     ]
   }
 }

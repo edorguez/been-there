@@ -1,14 +1,19 @@
 import React, { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { UnistylesRuntime, useUnistyles } from "react-native-unistyles";
 
 import { GlassSurface } from "@/components/GlassSurface";
 import { HalftoneBackdrop } from "@/components/HalftoneBackdrop";
+import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { GlassBackdrop } from "@/components/ui/glass";
+import { toast } from "@/components/ui/toast";
+import { useAppAuth } from "@/features/auth/AuthProvider";
+import { resetOnboardingState } from "@/features/onboarding/onboardingStorage";
 import { setAppLanguage, type SupportedLanguage } from "@/i18n";
-import { triggerSelectionHaptic } from "@/lib/haptics";
+import { triggerImpactHaptic, triggerSelectionHaptic } from "@/lib/haptics";
 import {
   ACTIVE_BRAND_PRESET,
   BRAND_PRESETS,
@@ -22,7 +27,9 @@ const PRESET_NAMES = Object.keys(BRAND_PRESETS) as BrandPresetName[];
 
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const { theme, rt } = useUnistyles();
+  const { isSignedIn, signOut } = useAppAuth();
   const { isReducedTransparency, setOverride } = useReducedTransparency();
   const [activePreset, setActivePreset] =
     useState<BrandPresetName>(ACTIVE_BRAND_PRESET);
@@ -171,6 +178,38 @@ export default function SettingsScreen() {
               variant="soft"
             />
             <Text style={styles.hint}>{t("settings.reducedHint")}</Text>
+          </GlassSurface>
+
+          <GlassSurface style={styles.section}>
+            <Text style={styles.sectionLabel}>
+              {t("settings.accountSection")}
+            </Text>
+            <Button
+              variant="outline"
+              pill
+              color={theme.colors.brand.primary}
+              onPress={async () => {
+                void triggerImpactHaptic();
+                await resetOnboardingState();
+                router.replace("/onboarding");
+              }}
+            >
+              {t("settings.replayOnboarding")}
+            </Button>
+            {isSignedIn && (
+              <Button
+                variant="destructive"
+                pill
+                onPress={async () => {
+                  void triggerImpactHaptic();
+                  await signOut();
+                  toast.success(t("settings.signOutDone"));
+                  router.replace("/(auth)/sign-in");
+                }}
+              >
+                {t("settings.signOut")}
+              </Button>
+            )}
           </GlassSurface>
         </ScrollView>
       </GlassBackdrop>

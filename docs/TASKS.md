@@ -48,7 +48,7 @@
   - In `apps/mobile`, authenticate the ExpoKit CLI locally, add Glass and Map, and verify the Explore demo runs on iOS and Android development builds. Check [Pro terms](https://expokit.in/terms) before publishing source in this public MIT repository. Keep credentials private and document reproducible CI setup.
   - Wrap Expo Router in `KitProvider` driven by Unistyles. Build tabs, modals, buttons, cards, chips, sheets, loading states and haptics with ExpoKit. Carry this system through onboarding, auth and all later screens.
   - Verify brand switching, English and Spanish labels, light/dark contrast, reduced transparency and Glass fallbacks on both platforms.
-- [ ] **T3.2 — Animated First-Launch Onboarding, Permissions & Clerk Auth** *(Depends on: T3.1)*
+- [x] **T3.2 — Animated First-Launch Onboarding, Permissions & Clerk Auth** *(Depends on: T3.1)*
   - Multi-step animated onboarding slides -> contextual Location + iOS ATT permission step -> Clerk Login/Sign Up (Google, Apple, Email) -> persisted onboarding flag.
 - [ ] **T3.3 — ExpoKit Map → Explore, Photo Pins & Smooth Clustering** *(Depends on: T3.2)*
   - Adapt the [ExpoKit Pro Map → Explore](https://expokit.in/docs/components/map) example. Frame the GPS city or offer manual selection with Caracas as the default. Connect camera changes to T2.4 viewport search via the shared client.

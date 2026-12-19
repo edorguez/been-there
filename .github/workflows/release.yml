@@ -1,0 +1,66 @@
+name: Release Verification
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-release:
+    name: Release (Backend · Mobile · Prod Compose)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate production Docker Compose
+        run: docker compose -f deploy/docker-compose.prod.yml --env-file .env.example config -q
+
+      - name: Build production backend image
+        run: docker build --no-cache ./backend
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - name: Verify Go vet & unit tests
+        working-directory: backend
+        run: |
+          go vet ./...
+          go test -p 1 -race ./...
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Hydrate ExpoKit Pro components
+        env:
+          EXPO_KIT_TOKEN: ${{ secrets.EXPO_KIT_TOKEN }}
+        run: |
+          if [ -z "$EXPO_KIT_TOKEN" ]; then
+            echo "::error::EXPO_KIT_TOKEN secret is not configured."
+            exit 1
+          fi
+          pnpm --filter mobile expokit:sync
+
+      - name: Verify API Client & Mobile Release Checks
+        run: |
+          pnpm --filter @been-there/api-client typecheck
+          pnpm --filter @been-there/api-client test
+          pnpm --filter mobile typecheck
+          pnpm --filter mobile lint
+          pnpm --filter mobile test

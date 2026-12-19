@@ -85,7 +85,7 @@
 - [x] **T5.1 — Offline MMKV Query Persistence, Optimistic Updates & UI Polish** *(Depends on: Checkpoint 4)*
   - Instant offline startup with cached pins/places, optimistic favorite/status toggles, empty/error states, accessibility & 60fps animation audit.
   - Test Explore with tile requests blocked, then with the device offline. Verify the sheet still opens matching places, identifies cached results and shows a clear empty state when no data is available.
-- [ ] **T5.2 — App Logo/Icon & App Store / Google Play Screenshots** *(Depends on: T5.1)*
+- [x] **T5.2 — App Logo/Icon & App Store / Google Play Screenshots** *(Depends on: T5.1)*
   - Generate brand icon/adaptive icon (`logo-design` skill) and exportable iOS & Android store screenshots (`app-store-screenshots` skill) + EAS production build profiles.
 - [ ] **T5.3 — E2E Verification & Production Hetzner VPS Deployment Stack** *(Depends on: T5.2)*
   - Production `docker-compose.prod.yml`, `Caddyfile` (auto HTTPS), automated daily Postgres -> Cloudflare R2 backup script, GitHub Actions release build, and Hetzner deployment runbook (`deployment-ops` skill).

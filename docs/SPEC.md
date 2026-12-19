@@ -38,6 +38,8 @@ When deciding where to hang out with friends (e.g., bars, nightclubs, restaurant
   - Zoomed in / low pin density -> Airbnb-style rounded **photo cards** on the map with distinct styling for `Been There` vs. `Want to Go` and verdict badge.
   - Zoomed out / high pin density -> smooth animated **cluster bubbles** showing count, expanding cleanly on tap.
 - **Frosted-Glass Bottom Sheet:** Three-detent draggable sheet with an ExpoKit Glass surface displaying matching places in a swipeable card list synchronized with map pins + subtle haptic feedback (`expo-haptics`).
+- **Pin and card selection** — Tapping a pin brings its card into view. Swiping to a card highlights its pin and keeps it above the sheet. Changing the sheet height preserves the selection. If a filter removes the selected place, clear both highlights.
+- **Offline discovery** — When tiles fail, keep matching places available in the sheet. If only cached results are available, identify them as cached and keep place details accessible.
 
 ### 2.3 Three-Layer Taxonomy + Custom User Tags
 Every place supports rich multi-dimensional filtering (solving *"a nightclub that also has pool and burgers"*):

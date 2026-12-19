@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   Image,
   Linking,
+  Modal,
   ScrollView,
   Text,
   View,
@@ -9,7 +10,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
-import type { Place } from "@been-there/api-client";
+import type { List, Place } from "@been-there/api-client";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GlassBackdrop } from "@/components/ui/glass";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/toast";
 import { useAppAuth } from "@/features/auth/AuthProvider";
 import { createMobileApiClient } from "@/lib/apiClient";
 import { triggerSelectionHaptic } from "@/lib/haptics";
@@ -68,6 +70,8 @@ export default function PlaceDetailScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
+  const [listPickerOpen, setListPickerOpen] = useState(false);
+  const [userLists, setUserLists] = useState<List[]>([]);
 
   useEffect(() => {
     if (!id) {
@@ -174,6 +178,27 @@ export default function PlaceDetailScreen() {
               </Button>
             </View>
 
+            {place && (
+              <View
+                style={[
+                  styles.floatingEdit,
+                  { top: Math.max(insets.top, 12) + 8 },
+                ]}
+              >
+                <Button
+                  variant="elevated"
+                  size="sm"
+                  pill
+                  onPress={() => {
+                    void triggerSelectionHaptic();
+                    router.push(`/place/editor?id=${place.id}`);
+                  }}
+                >
+                  {t("placeDetail.edit")}
+                </Button>
+              </View>
+            )}
+
             {photos.length > 1 && (
               <View style={styles.photoDots}>
                 {photos.map((photo, idx) => (
@@ -273,6 +298,27 @@ export default function PlaceDetailScreen() {
                 <Text style={styles.subtitle}>
                   {t("placeDetail.visits", { count: place.visit_count })}
                 </Text>
+                <Button
+                  variant="soft"
+                  size="sm"
+                  pill
+                  color={theme.colors.brand.primary}
+                  onPress={async () => {
+                    void triggerSelectionHaptic();
+                    setListPickerOpen(true);
+                    try {
+                      const client = createMobileApiClient(getToken);
+                      const { data } = await client.GET("/v1/lists");
+                      if (data?.items) {
+                        setUserLists(data.items);
+                      }
+                    } catch {
+                      // Gracefully show empty picker if offline.
+                    }
+                  }}
+                >
+                  {t("lists.saveToList")}
+                </Button>
               </GlassSurface>
 
               {place.notes.trim().length > 0 && (
@@ -432,6 +478,63 @@ export default function PlaceDetailScreen() {
           )}
         </ScrollView>
       </GlassBackdrop>
+
+      <Modal
+        visible={listPickerOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setListPickerOpen(false)}
+      >
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "center",
+            paddingHorizontal: 16,
+            backgroundColor: "rgba(6, 19, 38, 0.4)",
+          }}
+        >
+          <GlassSurface style={styles.section}>
+            <Text style={styles.sectionTitle}>{t("lists.saveToList")}</Text>
+            {userLists.length === 0 ? (
+              <Text style={styles.sectionBody}>{t("lists.emptyBody")}</Text>
+            ) : (
+              userLists.map((list) => (
+                <Button
+                  key={list.id}
+                  variant="outline"
+                  pill
+                  block
+                  onPress={async () => {
+                    if (!place) return;
+                    try {
+                      const client = createMobileApiClient(getToken);
+                      await client.POST("/v1/lists/{id}/places", {
+                        params: { path: { id: list.id } },
+                        body: { place_id: place.id },
+                      });
+                      toast.success(
+                        t("lists.savedToList", { name: list.name })
+                      );
+                      setListPickerOpen(false);
+                    } catch {
+                      toast.error(t("lists.errorLoad"));
+                    }
+                  }}
+                >
+                  {`${list.emoji || "📍"} ${list.name}`}
+                </Button>
+              ))
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onPress={() => setListPickerOpen(false)}
+            >
+              {t("kit.close")}
+            </Button>
+          </GlassSurface>
+        </View>
+      </Modal>
     </View>
   );
 }

@@ -300,6 +300,108 @@
         ],
         "type": "object"
       },
+      "CreateScreenshotJobInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/CreateScreenshotJobInputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "source_object_key": {
+            "description": "S3 object key returned by POST /v1/media/presign",
+            "type": "string"
+          },
+          "source_type": {
+            "description": "Screenshot type",
+            "enum": [
+              "instagram_screenshot",
+              "menu_screenshot"
+            ],
+            "type": "string"
+          },
+          "source_url": {
+            "description": "Accessible image URL to parse with Gemini Vision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_type",
+          "source_url"
+        ],
+        "type": "object"
+      },
+      "EnrichmentJob": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/EnrichmentJob.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Creation timestamp",
+            "format": "date-time",
+            "type": "string"
+          },
+          "error_message": {
+            "description": "Failure detail when status is failed",
+            "type": "string"
+          },
+          "extracted_draft": {
+            "$ref": "#/components/schemas/ExtractedPlaceDraft",
+            "description": "Structured place draft when completed"
+          },
+          "id": {
+            "description": "Job UUID",
+            "type": "string"
+          },
+          "source_object_key": {
+            "description": "S3 object key for uploaded screenshot",
+            "type": "string"
+          },
+          "source_type": {
+            "description": "instagram_screenshot or menu_screenshot",
+            "type": "string"
+          },
+          "source_url": {
+            "description": "Public or presigned GET URL for screenshot",
+            "type": "string"
+          },
+          "status": {
+            "description": "pending, processing, completed, or failed",
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "Last update timestamp",
+            "format": "date-time",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "Owner user UUID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "source_type",
+          "source_object_key",
+          "source_url",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
       "ErrorDetail": {
         "additionalProperties": false,
         "properties": {
@@ -405,6 +507,70 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "ExtractedPlaceDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "avg_price_per_person": {
+            "description": "Estimated average spend per person in USD",
+            "format": "double",
+            "type": "number"
+          },
+          "city": {
+            "description": "Detected city (e.g. Caracas)",
+            "type": "string"
+          },
+          "instagram_handle": {
+            "description": "Detected Instagram handle",
+            "type": "string"
+          },
+          "menu_highlights": {
+            "description": "Notable dishes or drinks extracted from the menu",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Detected venue name",
+            "type": "string"
+          },
+          "neighborhood": {
+            "description": "Detected neighborhood / zona",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Helpful summary or opening hours snippet",
+            "type": "string"
+          },
+          "price_tier": {
+            "description": "Suggested price tier (1..4)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "primary_category": {
+            "description": "Suggested been-there primary category",
+            "type": "string"
+          },
+          "tag_slugs": {
+            "description": "Suggested activity/attribute tag slugs",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "primary_category"
+        ],
         "type": "object"
       },
       "List": {
@@ -926,6 +1092,91 @@
         ],
         "type": "object"
       },
+      "PlaceCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/PlaceCandidate.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "address": {
+            "description": "Formatted street address",
+            "type": "string"
+          },
+          "city": {
+            "description": "Detected city name",
+            "type": "string"
+          },
+          "google_maps_url": {
+            "description": "Google Maps canonical URL",
+            "type": "string"
+          },
+          "google_place_id": {
+            "description": "Google Places ID",
+            "type": "string"
+          },
+          "latitude": {
+            "description": "WGS84 latitude",
+            "format": "double",
+            "type": "number"
+          },
+          "longitude": {
+            "description": "WGS84 longitude",
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "description": "Venue name",
+            "type": "string"
+          },
+          "neighborhood": {
+            "description": "Detected neighborhood / zona",
+            "type": "string"
+          },
+          "phone": {
+            "description": "International phone number",
+            "type": "string"
+          },
+          "photo_urls": {
+            "description": "Fallback preview photo URLs",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "price_tier": {
+            "description": "Optional price tier (1..4)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "primary_category": {
+            "description": "Suggested been-there primary category",
+            "type": "string"
+          },
+          "website": {
+            "description": "Official website URL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "city",
+          "neighborhood",
+          "latitude",
+          "longitude",
+          "primary_category"
+        ],
+        "type": "object"
+      },
       "PlacePhoto": {
         "additionalProperties": false,
         "properties": {
@@ -1235,6 +1486,61 @@
           "version",
           "timestamp",
           "dependencies"
+        ],
+        "type": "object"
+      },
+      "ResolveShareLinkInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/ResolveShareLinkInputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "url": {
+            "description": "Shared Google Maps URL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "SearchPlacesResult": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/SearchPlacesResult.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "cached": {
+            "description": "Whether results were served from Redis cache",
+            "type": "boolean"
+          },
+          "items": {
+            "description": "Matching Google Places candidates",
+            "items": {
+              "$ref": "#/components/schemas/PlaceCandidate"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "cached"
         ],
         "type": "object"
       },
@@ -1573,6 +1879,218 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/enrichment/jobs/{id}": {
+      "get": {
+        "description": "Returns status and extracted place draft strictly for the owning user.",
+        "operationId": "get-enrichment-job",
+        "parameters": [
+          {
+            "description": "Enrichment job UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Enrichment job UUID",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrichmentJob"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Get screenshot enrichment job status and draft",
+        "tags": [
+          "Enrichment"
+        ]
+      }
+    },
+    "/v1/enrichment/places/search": {
+      "get": {
+        "description": "Proxies Google Places API (New) text search with a minimal field mask and 24-hour Redis caching to minimize API billing.",
+        "operationId": "search-google-places",
+        "parameters": [
+          {
+            "description": "Text query to search Google Places",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "description": "Text query to search Google Places",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional bias latitude",
+            "explode": false,
+            "in": "query",
+            "name": "lat",
+            "schema": {
+              "description": "Optional bias latitude",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional bias longitude",
+            "explode": false,
+            "in": "query",
+            "name": "lng",
+            "schema": {
+              "description": "Optional bias longitude",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchPlacesResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Search Google Places (New) with Redis caching",
+        "tags": [
+          "Enrichment"
+        ]
+      }
+    },
+    "/v1/enrichment/screenshot": {
+      "post": {
+        "description": "Creates an enrichment job and extracts a structured place draft asynchronously.",
+        "operationId": "create-screenshot-enrichment-job",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScreenshotJobInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrichmentJob"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Queue async Instagram/menu screenshot extraction via Gemini Vision",
+        "tags": [
+          "Enrichment"
+        ]
+      }
+    },
+    "/v1/enrichment/share-link": {
+      "post": {
+        "description": "Safely follows allowed Google Maps redirects (SSRF-protected) and extracts name and coordinates with 7-day Redis caching.",
+        "operationId": "resolve-google-maps-share-link",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveShareLinkInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCandidate"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Resolve a shared Google Maps URL into place fields",
+        "tags": [
+          "Enrichment"
+        ]
+      }
+    },
     "/v1/health": {
       "get": {
         "description": "Returns overall liveness along with PostgreSQL and Redis connectivity status.",

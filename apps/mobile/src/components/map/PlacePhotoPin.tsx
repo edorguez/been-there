@@ -12,6 +12,7 @@ import { styles } from "./PlacePhotoPin.styles";
 export interface PlacePhotoPinProps {
   place: Place;
   selected?: boolean;
+  dimmed?: boolean;
 }
 
 const VERDICT_GLYPH: Record<string, string> = {
@@ -37,19 +38,25 @@ const CATEGORY_MONOGRAM: Record<Place["primary_category"], string> = {
  * Airbnb-style rounded photo pin marker for ExpoKit MapView.
  * Uses Reanimated springs for smooth selection focus and semantic Unistyles status borders.
  */
-export function PlacePhotoPin({ place, selected = false }: PlacePhotoPinProps) {
-  const scale = useSharedValue(selected ? 1.16 : 1);
+export function PlacePhotoPin({
+  place,
+  selected = false,
+  dimmed = false,
+}: PlacePhotoPinProps) {
+  const targetScale = selected ? 1.16 : dimmed ? 0.86 : 1;
+  const scale = useSharedValue(targetScale);
 
   useEffect(() => {
-    scale.value = withSpring(selected ? 1.16 : 1, {
+    scale.value = withSpring(targetScale, {
       damping: 16,
       stiffness: 240,
       mass: 0.7,
     });
-  }, [selected, scale]);
+  }, [targetScale, scale]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
+    opacity: dimmed ? 0.34 : 1,
   }));
 
   const coverUrl = place.photos?.[0]?.url;

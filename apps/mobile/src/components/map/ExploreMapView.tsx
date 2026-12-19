@@ -33,6 +33,9 @@ export interface ExploreMapViewProps {
   activeCityLabel: string;
   onOpenCityPicker: () => void;
   onOpenFilters?: () => void;
+  onQuickAdd?: () => void;
+  isPlaceDimmed?: (place: Place) => boolean;
+  topExtra?: React.ReactNode;
   activeFilterCount?: number;
   onLocatePress?: () => void;
   onCameraSettled?: (
@@ -62,6 +65,9 @@ export function ExploreMapView({
   activeCityLabel,
   onOpenCityPicker,
   onOpenFilters,
+  onQuickAdd,
+  isPlaceDimmed,
+  topExtra,
   activeFilterCount = 0,
   onLocatePress,
   onCameraSettled,
@@ -140,6 +146,7 @@ export function ExploreMapView({
               <PlacePhotoPin
                 place={place}
                 selected={place.id === selectedPlaceId}
+                dimmed={isPlaceDimmed?.(place) ?? false}
               />
             </MapMarker>
           )}
@@ -205,6 +212,23 @@ export function ExploreMapView({
           <GlassSurface padded={false} style={styles.noticePill}>
             <Text style={styles.noticeText}>{t("map.emptyViewport")}</Text>
           </GlassSurface>
+        )}
+
+        {topExtra}
+
+        {onQuickAdd && (
+          <View style={{ alignSelf: "flex-start" }}>
+            <Button
+              variant="gradient"
+              size="sm"
+              pill
+              color={theme.colors.brand.gradientStart}
+              gradientTo={theme.colors.brand.gradientEnd}
+              onPress={onQuickAdd}
+            >
+              {t("editor.addHereButton")}
+            </Button>
+          </View>
         )}
       </View>
     </View>

@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/edorguez/been-there/backend/internal/modules/enrichment"
 	"github.com/edorguez/been-there/backend/internal/modules/health"
 	"github.com/edorguez/been-there/backend/internal/modules/lists"
 	"github.com/edorguez/been-there/backend/internal/modules/media"
@@ -48,6 +49,7 @@ func run() error {
 	var (
 		redisPinger health.DependencyPinger
 		placesCache places.QueryCache
+		enrichCache enrichment.Cache
 	)
 	if cfg.RedisURL != "" {
 		redisClient, err := redis.NewClient(ctx, cfg.RedisURL)
@@ -61,6 +63,7 @@ func run() error {
 		}()
 		redisPinger = redisClient
 		placesCache = places.NewRedisQueryCache(redisClient)
+		enrichCache = enrichment.NewRedisCache(redisClient)
 		logger.Info("connected to redis")
 	}
 
@@ -87,11 +90,12 @@ func run() error {
 	}
 
 	var (
-		pgPinger  health.DependencyPinger
-		userSvc   *users.Service
-		tagsSvc   *tags.Service
-		placesSvc *places.Service
-		listsSvc  *lists.Service
+		pgPinger    health.DependencyPinger
+		userSvc     *users.Service
+		tagsSvc     *tags.Service
+		placesSvc   *places.Service
+		listsSvc    *lists.Service
+		enrichRepo  enrichment.JobRepository
 	)
 	if cfg.DatabaseURL != "" {
 		pool, err := db.NewPool(ctx, cfg.DatabaseURL)
@@ -109,6 +113,7 @@ func run() error {
 		tagsSvc = tags.NewService(tags.NewPostgresRepository(queries), placesCache)
 		placesSvc = places.NewService(places.NewPostgresRepository(queries).WithTxPool(pool), placesCache).WithObjectStore(objectStore)
 		listsSvc = lists.NewService(lists.NewPostgresRepository(queries))
+		enrichRepo = enrichment.NewPostgresJobRepository(queries)
 		logger.Info("connected to postgresql and applied migrations")
 	}
 
@@ -122,16 +127,29 @@ func run() error {
 		return fmt.Errorf("initialize clerk jwt verifier: %w", err)
 	}
 
+	var placesProvider enrichment.PlacesProvider
+	if gp := enrichment.NewGooglePlacesClient(cfg.GooglePlacesAPIKey); gp != nil {
+		placesProvider = gp
+	}
+	var visionParser enrichment.VisionParser
+	if gv := enrichment.NewGeminiVisionClient(cfg.GeminiAPIKey); gv != nil {
+		visionParser = gv
+	}
+	enrichmentSvc := enrichment.NewService(placesProvider, enrichCache).
+		WithVision(enrichRepo, visionParser).
+		WithAllowedMediaPrefix(cfg.S3PublicURL)
+
 	handler, _ := httpserver.New(httpserver.Dependencies{
-		AllowedOrigins: cfg.CORSAllowedOrigins,
-		HealthService:  health.NewService(httpserver.APIVersion, pgPinger, redisPinger),
-		UserService:    userSvc,
-		TagsService:    tagsSvc,
-		PlacesService:  placesSvc,
-		ListsService:   listsSvc,
-		MediaService:   mediaSvc,
-		TokenVerifier:  jwtVerifier,
-		Logger:         logger,
+		AllowedOrigins:    cfg.CORSAllowedOrigins,
+		HealthService:     health.NewService(httpserver.APIVersion, pgPinger, redisPinger),
+		UserService:       userSvc,
+		TagsService:       tagsSvc,
+		PlacesService:     placesSvc,
+		ListsService:      listsSvc,
+		MediaService:      mediaSvc,
+		EnrichmentService: enrichmentSvc,
+		TokenVerifier:     jwtVerifier,
+		Logger:            logger,
 	})
 
 	srv := &http.Server{

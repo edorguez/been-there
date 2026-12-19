@@ -24,6 +24,8 @@ type Config struct {
 	S3UsePathStyle     bool
 	ClerkSecretKey     string
 	ClerkPEMPublicKey  string
+	GooglePlacesAPIKey string
+	GeminiAPIKey       string
 }
 
 // Load reads configuration from environment variables with safe development defaults.
@@ -64,6 +66,8 @@ func Load() (Config, error) {
 		S3UsePathStyle:     usePathStyle,
 		ClerkSecretKey:     envString("CLERK_SECRET_KEY", ""),
 		ClerkPEMPublicKey:  envString("CLERK_PEM_PUBLIC_KEY", ""),
+		GooglePlacesAPIKey: envString("GOOGLE_PLACES_API_KEY", ""),
+		GeminiAPIKey:       envString("GEMINI_API_KEY", ""),
 	}
 
 	if cfg.IsProduction() {

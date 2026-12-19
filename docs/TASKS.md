@@ -60,20 +60,20 @@
 - [x] **T3.5 — Multi-Filter Search, Unity LevelPlay Banner & Live EN/ES Switcher** *(Depends on: T3.4)*
   - Full filter sheet (Category, Activities, Custom Tags, Budget slider, Status, Open Now), Settings screen with live `es-419` / `en-US` toggle & Dark/Light mode, policy-compliant `AdBannerSlot` (Unity LevelPlay). Verify tile credits remain visible at all three sheet positions with and without ads.
   - Filter out the selected place and verify the pin and card selection clear together. Check that Glass controls, labels and tile credits remain legible over light and dark maps with reduced transparency on and off.
-- [ ] **🛑 HUMAN CHECKPOINT 3:** Open Checkpoint 3 PR, confirm CI passes, pause for human review & merge.
+- [x] **🛑 HUMAN CHECKPOINT 3** — [PR #4](https://github.com/edorguez/been-there/pull/4) passed CI and merged into `main`.
 
 ---
 
 ## Phase 4 — Smart Place Capture & "Tonight Mode"
 **Branch:** `feat/phase-4-smart-capture`
 
-- [ ] **T4.1 — 5-Second GPS "I'm Here" & Manual Place Create/Edit Flow** *(Depends on: Checkpoint 3)*
+- [x] **T4.1 — 5-Second GPS "I'm Here" & Manual Place Create/Edit Flow** *(Depends on: Checkpoint 3)*
   - One-tap GPS pin drop, picker using the T3.3 ExpoKit map, photo gallery/camera upload via presigned R2/MinIO URL, custom tag creation inline.
-- [ ] **T4.2 — Google Maps Search & OS Share Sheet Auto-Fill** *(Depends on: T4.1)*
+- [x] **T4.2 — Google Maps Search & OS Share Sheet Auto-Fill** *(Depends on: T4.1)*
   - Backend Google Places API (New) proxy with Redis caching (minimizing API cost), share-link URL resolver, fallback Google photo import, mobile search-to-prefill & Share Sheet deep link.
-- [ ] **T4.3 — AI Instagram Screenshot & Menu Parser (Gemini Vision)** *(Depends on: T4.1)*
+- [x] **T4.3 — AI Instagram Screenshot & Menu Parser (Gemini Vision)** *(Depends on: T4.1)*
   - River async background job calling Gemini Flash Vision on uploaded IG/menu screenshot -> returns structured place draft (name, zona, hours, activities, avg USD price) for 1-tap user confirmation.
-- [ ] **T4.4 — "Tonight Mode", Animated "Pick for Us" Roulette & Personal Lists** *(Depends on: T4.1)*
+- [x] **T4.4 — "Tonight Mode", Animated "Pick for Us" Roulette & Personal Lists** *(Depends on: T4.1)*
   - Quick mood filter mode dimming non-matching map pins, tactile haptic roulette card reveal, and full Personal Lists / Collections UI.
 - [ ] **🛑 HUMAN CHECKPOINT 4:** Open Checkpoint 4 PR, confirm CI passes, pause for human review & merge.
 

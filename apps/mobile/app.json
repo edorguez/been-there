@@ -42,6 +42,13 @@
         {
           "userTrackingPermission": "This identifier will be used to deliver relevant ads and keep been-there free."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "been-there accesses your photos so you can attach venue and menu shots.",
+          "cameraPermission": "been-there uses your camera to capture spots on the go."
+        }
       ]
     ]
   }

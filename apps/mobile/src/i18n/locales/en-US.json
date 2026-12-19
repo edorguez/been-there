@@ -92,7 +92,11 @@
     "linkWhatsApp": "WhatsApp",
     "linkPhone": "Call",
     "linkWebsite": "Website",
-    "edit": "Edit"
+    "edit": "Edit",
+    "favoriteOn": "★ Favorited",
+    "favoriteOff": "☆ Favorite",
+    "toggleStatusError": "Couldn't update spot — reverted.",
+    "cachedBadge": "Cached offline"
   },
   "editor": {
     "titleNew": "Add Spot",

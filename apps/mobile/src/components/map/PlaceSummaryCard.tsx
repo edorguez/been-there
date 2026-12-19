@@ -45,6 +45,9 @@ export function PlaceSummaryCard({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={place.name}
+      accessibilityHint={
+        selected ? t("sheet.viewDetails") : undefined
+      }
       onPress={() => onPress(place)}
       style={[styles.card, selected && styles.cardSelected]}
     >
@@ -65,6 +68,7 @@ export function PlaceSummaryCard({
       <View style={styles.body}>
         <View style={styles.titleRow}>
           <Text style={styles.name} numberOfLines={1}>
+            {place.is_favorite ? "★ " : ""}
             {verdictEmoji ? `${verdictEmoji} ` : ""}
             {place.name}
           </Text>

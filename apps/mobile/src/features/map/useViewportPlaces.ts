@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Place } from "@been-there/api-client";
 
 import { useAppAuth } from "@/features/auth/AuthProvider";
+import { defaultOfflineCache } from "@/features/offline/offlineCache";
 import { createMobileApiClient } from "@/lib/apiClient";
 import {
   DEFAULT_PLACE_FILTERS,
   filtersToQueryParams,
+  matchesPlaceFilters,
   type PlaceFilters,
 } from "./placeFilters";
 import { boundsToQueryParams, type ViewportBounds } from "./viewportBounds";
@@ -26,13 +28,21 @@ export function useViewportPlaces(
   filters: PlaceFilters = DEFAULT_PLACE_FILTERS
 ): UseViewportPlacesResult {
   const { getToken, isConfigured } = useAppAuth();
-  const [places, setPlaces] = useState<Place[]>([]);
+  const initialCache = useMemo(
+    () => defaultOfflineCache.loadCachedPlaces(),
+    []
+  );
+  const [places, setPlaces] = useState<Place[]>(
+    () => initialCache?.places ?? []
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isOfflineFallback, setIsOfflineFallback] = useState(false);
+  const [isOfflineFallback, setIsOfflineFallback] = useState(
+    () => Boolean(initialCache?.places.length)
+  );
   const [hasFetchedOnce, setHasFetchedOnce] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastPlacesRef = useRef<Place[]>([]);
+  const lastPlacesRef = useRef<Place[]>(initialCache?.places ?? []);
   const lastBoundsRef = useRef<ViewportBounds | null>(null);
 
   const client = useMemo(() => createMobileApiClient(getToken), [getToken]);
@@ -89,18 +99,27 @@ export function useViewportPlaces(
           setHasFetchedOnce(true);
           if (result.error) {
             setError(result.error);
-            setIsOfflineFallback(lastPlacesRef.current.length > 0);
+            const fallbackSource =
+              lastPlacesRef.current.length > 0
+                ? lastPlacesRef.current
+                : (defaultOfflineCache.loadCachedPlaces()?.places ?? []);
+            const filtered = fallbackSource.filter((place) =>
+              matchesPlaceFilters(place, filters)
+            );
+            setPlaces(filtered);
+            setIsOfflineFallback(fallbackSource.length > 0);
             return;
           }
           const nextPlaces = result.items ?? [];
           lastPlacesRef.current = nextPlaces;
+          defaultOfflineCache.saveCachedPlaces(nextPlaces);
           setPlaces(nextPlaces);
           setError(null);
           setIsOfflineFallback(false);
         });
       }, SEARCH_DEBOUNCE_MS);
     },
-    [controller, isConfigured]
+    [controller, isConfigured, filters]
   );
 
   const searchViewport = useCallback(

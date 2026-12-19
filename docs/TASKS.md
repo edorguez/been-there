@@ -75,14 +75,14 @@
   - River async background job calling Gemini Flash Vision on uploaded IG/menu screenshot -> returns structured place draft (name, zona, hours, activities, avg USD price) for 1-tap user confirmation.
 - [x] **T4.4 — "Tonight Mode", Animated "Pick for Us" Roulette & Personal Lists** *(Depends on: T4.1)*
   - Quick mood filter mode dimming non-matching map pins, tactile haptic roulette card reveal, and full Personal Lists / Collections UI.
-- [ ] **🛑 HUMAN CHECKPOINT 4:** Open Checkpoint 4 PR, confirm CI passes, pause for human review & merge.
+- [x] **🛑 HUMAN CHECKPOINT 4** — [PR #5](https://github.com/edorguez/been-there/pull/5) passed CI and merged into `main`.
 
 ---
 
 ## Phase 5 — Offline Resilience, Store Assets & Production Launch
 **Branch:** `feat/phase-5-launch`
 
-- [ ] **T5.1 — Offline MMKV Query Persistence, Optimistic Updates & UI Polish** *(Depends on: Checkpoint 4)*
+- [x] **T5.1 — Offline MMKV Query Persistence, Optimistic Updates & UI Polish** *(Depends on: Checkpoint 4)*
   - Instant offline startup with cached pins/places, optimistic favorite/status toggles, empty/error states, accessibility & 60fps animation audit.
   - Test Explore with tile requests blocked, then with the device offline. Verify the sheet still opens matching places, identifies cached results and shows a clear empty state when no data is available.
 - [ ] **T5.2 — App Logo/Icon & App Store / Google Play Screenshots** *(Depends on: T5.1)*

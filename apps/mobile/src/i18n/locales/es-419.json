@@ -92,7 +92,11 @@
     "linkWhatsApp": "WhatsApp",
     "linkPhone": "Llamar",
     "linkWebsite": "Sitio web",
-    "edit": "Editar"
+    "edit": "Editar",
+    "favoriteOn": "★ Favorito",
+    "favoriteOff": "☆ Favorito",
+    "toggleStatusError": "No pudimos actualizar — revertido.",
+    "cachedBadge": "En caché sin conexión"
   },
   "editor": {
     "titleNew": "Nuevo lugar",

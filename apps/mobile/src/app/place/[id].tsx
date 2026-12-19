@@ -24,6 +24,10 @@ import { GlassBackdrop } from "@/components/ui/glass";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { useAppAuth } from "@/features/auth/AuthProvider";
+import {
+  defaultOfflineCache,
+  executeOptimisticMutation,
+} from "@/features/offline/offlineCache";
 import { createMobileApiClient } from "@/lib/apiClient";
 import { triggerSelectionHaptic } from "@/lib/haptics";
 import { styles } from "./[id].styles";
@@ -66,8 +70,15 @@ export default function PlaceDetailScreen() {
   const { width: screenWidth } = useWindowDimensions();
   const { getToken } = useAppAuth();
 
-  const [place, setPlace] = useState<Place | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [place, setPlace] = useState<Place | null>(() =>
+    id ? defaultOfflineCache.loadCachedPlaceDetail(id) : null
+  );
+  const [isLoading, setIsLoading] = useState(() =>
+    id ? !defaultOfflineCache.loadCachedPlaceDetail(id) : true
+  );
+  const [isCachedView, setIsCachedView] = useState(() =>
+    id ? Boolean(defaultOfflineCache.loadCachedPlaceDetail(id)) : false
+  );
   const [error, setError] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [listPickerOpen, setListPickerOpen] = useState(false);
@@ -89,18 +100,20 @@ export default function PlaceDetailScreen() {
           return;
         }
         if (apiError || !data) {
-          setError(true);
+          setError((prev) => prev || !defaultOfflineCache.loadCachedPlaceDetail(id));
           setIsLoading(false);
           return;
         }
+        defaultOfflineCache.saveCachedPlaceDetail(data);
         setPlace(data);
+        setIsCachedView(false);
         setError(false);
         setIsLoading(false);
       } catch {
         if (!active) {
           return;
         }
-        setError(true);
+        setError(!defaultOfflineCache.loadCachedPlaceDetail(id));
         setIsLoading(false);
       }
     })();
@@ -277,6 +290,94 @@ export default function PlaceDetailScreen() {
                         : t("placeDetail.closedNow")}
                     </Badge>
                   )}
+                  {isCachedView && (
+                    <Badge variant="soft" tone="warning">
+                      {t("placeDetail.cachedBadge")}
+                    </Badge>
+                  )}
+                </View>
+                <View style={styles.badgeRow}>
+                  <Button
+                    variant={place.is_favorite ? "soft" : "outline"}
+                    size="sm"
+                    pill
+                    color={theme.colors.brand.accent}
+                    onPress={() => {
+                      void triggerSelectionHaptic();
+                      const nextFav = !place.is_favorite;
+                      const current = place;
+                      const optimistic = { ...place, is_favorite: nextFav };
+                      void executeOptimisticMutation({
+                        current,
+                        optimistic,
+                        onUpdate: (next) => {
+                          setPlace(next);
+                          defaultOfflineCache.saveCachedPlaceDetail(next);
+                        },
+                        commit: async () => {
+                          const client = createMobileApiClient(getToken);
+                          const { error: patchErr } = await client.PATCH(
+                            "/v1/places/{id}",
+                            {
+                              params: { path: { id: place.id } },
+                              body: { is_favorite: nextFav },
+                            }
+                          );
+                          if (patchErr) {
+                            throw new Error("favorite patch failed");
+                          }
+                        },
+                        onError: () =>
+                          toast.error(t("placeDetail.toggleStatusError")),
+                      });
+                    }}
+                  >
+                    {place.is_favorite
+                      ? t("placeDetail.favoriteOn")
+                      : t("placeDetail.favoriteOff")}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    pill
+                    color={theme.colors.brand.primary}
+                    onPress={() => {
+                      void triggerSelectionHaptic();
+                      const nextStatus: Place["status"] =
+                        place.status === "been_there"
+                          ? "want_to_go"
+                          : "been_there";
+                      const current = place;
+                      const optimistic = { ...place, status: nextStatus };
+                      void executeOptimisticMutation({
+                        current,
+                        optimistic,
+                        onUpdate: (next) => {
+                          setPlace(next);
+                          defaultOfflineCache.saveCachedPlaceDetail(next);
+                        },
+                        commit: async () => {
+                          const client = createMobileApiClient(getToken);
+                          const { error: patchErr } = await client.PATCH(
+                            "/v1/places/{id}",
+                            {
+                              params: { path: { id: place.id } },
+                              body: { status: nextStatus },
+                            }
+                          );
+                          if (patchErr) {
+                            throw new Error("status patch failed");
+                          }
+                        },
+                        onError: () =>
+                          toast.error(t("placeDetail.toggleStatusError")),
+                      });
+                    }}
+                  >
+                    {place.status === "been_there"
+                      ? t("explore.statusWantToGo")
+                      : t("explore.statusBeenThere")}
+                  </Button>
                 </View>
               </View>
 

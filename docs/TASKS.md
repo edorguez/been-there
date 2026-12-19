@@ -44,7 +44,7 @@
 ## Phase 3 — Onboarding, Interactive Map & Signature Mobile UI
 **Branch:** `feat/phase-3-mobile-core`
 
-- [ ] **T3.1 — Expo Router, ExpoKit Pro Glass & Unistyles Theme Integration** *(Depends on: Checkpoint 2)*
+- [x] **T3.1 — Expo Router, ExpoKit Pro Glass & Unistyles Theme Integration** *(Depends on: Checkpoint 2)*
   - In `apps/mobile`, authenticate the ExpoKit CLI locally, add Glass and Map, and verify the Explore demo runs on iOS and Android development builds. Check [Pro terms](https://expokit.in/terms) before publishing source in this public MIT repository. Keep credentials private and document reproducible CI setup.
   - Wrap Expo Router in `KitProvider` driven by Unistyles. Build tabs, modals, buttons, cards, chips, sheets, loading states and haptics with ExpoKit. Carry this system through onboarding, auth and all later screens.
   - Verify brand switching, English and Spanish labels, light/dark contrast, reduced transparency and Glass fallbacks on both platforms.

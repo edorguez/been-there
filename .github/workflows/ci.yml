@@ -97,6 +97,16 @@ jobs:
           pnpm --filter @been-there/api-client typecheck
           pnpm --filter @been-there/api-client test
 
+      - name: Hydrate ExpoKit Pro components
+        env:
+          EXPO_KIT_TOKEN: ${{ secrets.EXPO_KIT_TOKEN }}
+        run: |
+          if [ -z "$EXPO_KIT_TOKEN" ]; then
+            echo "::error::EXPO_KIT_TOKEN secret is not configured. Add it in repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          pnpm --filter mobile expokit:sync
+
       - name: Mobile Typecheck, Lint & Unit Tests
         run: |
           pnpm --filter mobile typecheck

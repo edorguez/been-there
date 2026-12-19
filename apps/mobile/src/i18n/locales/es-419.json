@@ -3,10 +3,69 @@
     "name": "been-there",
     "tagline": "Tu radar personal de la ciudad — nunca olvides un lugar que te encantó."
   },
+  "kit": {
+    "close": "Cerrar",
+    "dismiss": "Descartar",
+    "cancel": "Cancelar",
+    "done": "Listo",
+    "clear": "Limpiar",
+    "continue": "Continuar",
+    "delete": "Eliminar",
+    "search": "Buscar",
+    "loading": "Cargando",
+    "noResults": "Sin resultados",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "previous": "Anterior"
+  },
+  "tabs": {
+    "explore": "Explorar",
+    "lists": "Listas",
+    "settings": "Ajustes"
+  },
+  "explore": {
+    "badge": "Fase 3 · Listo",
+    "cityLabel": "Caracas, VE",
+    "title": "Cian Semitono + Liquid Glass",
+    "subtitle": "Construido con componentes ExpoKit Pro y tema Unistyles de una sola variable.",
+    "mapReadyTitle": "Mapa → Explorar listo",
+    "mapReadyBody": "ExpoKit Pro Map, MapMarker y MapClusters están instalados y listos para el descubrimiento en T3.3.",
+    "statusBeenThere": "Ya Fui",
+    "statusWantToGo": "Quiero Ir",
+    "ctaExplore": "Probar superficie Glass",
+    "ctaToastMessage": "Token Glass Cian Semitono activo",
+    "filterLabel": "Vista previa de filtros",
+    "filters": {
+      "all": "Todos",
+      "bars": "Bares",
+      "food": "Comida",
+      "music": "Música en vivo"
+    },
+    "skeletonLabel": "Vista previa de carga"
+  },
+  "lists": {
+    "title": "Listas Personales",
+    "subtitle": "Colecciones curadas para citas, días lluviosos y planes de viernes.",
+    "emptyTitle": "Colecciones llegan en Fase 4",
+    "emptyBody": "Tus listas guardadas se sincronizarán con el backend PostGIS de la Fase 2."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "subtitle": "Controles en vivo de tema, idioma y accesibilidad.",
+    "appearanceSection": "Apariencia",
+    "languageSection": "Idioma",
+    "paletteSection": "Acento de marca (tema en 1 variable)",
+    "accessibilitySection": "Transparencia Glass",
+    "lightMode": "Claro",
+    "darkMode": "Oscuro",
+    "glassNormal": "Liquid Glass",
+    "glassReduced": "Transparencia reducida",
+    "reducedHint": "Simula el respaldo opaco de accesibilidad en cada GlassSurface."
+  },
   "preview": {
     "badge": "Fase 1 · Base",
     "cityLabel": "Caracas, VE",
-    "cardTitle": "Editorial Cálido + Apple Glass",
+    "cardTitle": "Cian Semitono + Apple Glass",
     "cardBody": "Cambia entre modo Claro/Oscuro, alterna Inglés y Español LATAM, o cambia la paleta completa de la app desde una sola variable.",
     "themeSection": "Apariencia",
     "languageSection": "Idioma",
@@ -16,6 +75,7 @@
     "statusBeenThere": "Ya Fui",
     "statusWantToGo": "Quiero Ir",
     "presets": {
+      "halftoneCyan": "Cian Semitono",
       "terracotta": "Terracota",
       "amber": "Ámbar",
       "violet": "Violeta",

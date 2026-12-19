@@ -3,10 +3,69 @@
     "name": "been-there",
     "tagline": "Your personal city radar — never forget a spot you love."
   },
+  "kit": {
+    "close": "Close",
+    "dismiss": "Dismiss",
+    "cancel": "Cancel",
+    "done": "Done",
+    "clear": "Clear",
+    "continue": "Continue",
+    "delete": "Delete",
+    "search": "Search",
+    "loading": "Loading",
+    "noResults": "No results",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous"
+  },
+  "tabs": {
+    "explore": "Explore",
+    "lists": "Lists",
+    "settings": "Settings"
+  },
+  "explore": {
+    "badge": "Phase 3 · Ready",
+    "cityLabel": "Caracas, VE",
+    "title": "Halftone Cyan + Liquid Glass",
+    "subtitle": "Built on ExpoKit Pro components and Unistyles single-variable theming.",
+    "mapReadyTitle": "Map → Explore Wired",
+    "mapReadyBody": "ExpoKit Pro Map, MapMarker, and MapClusters are installed and ready for viewport discovery in T3.3.",
+    "statusBeenThere": "Been There",
+    "statusWantToGo": "Want to Go",
+    "ctaExplore": "Preview Glass Surface",
+    "ctaToastMessage": "Halftone Cyan glass token active",
+    "filterLabel": "Quick Filter Preview",
+    "filters": {
+      "all": "All",
+      "bars": "Bars",
+      "food": "Food",
+      "music": "Live Music"
+    },
+    "skeletonLabel": "Loading state preview"
+  },
+  "lists": {
+    "title": "Personal Lists",
+    "subtitle": "Curated collections for date night, rainy days, and Friday plans.",
+    "emptyTitle": "Collections land in Phase 4",
+    "emptyBody": "Your saved lists will sync directly with the Phase 2 PostGIS backend."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Live theme, language, and accessibility controls.",
+    "appearanceSection": "Appearance",
+    "languageSection": "Language",
+    "paletteSection": "Brand Accent (1-variable theme)",
+    "accessibilitySection": "Glass Transparency",
+    "lightMode": "Light",
+    "darkMode": "Dark",
+    "glassNormal": "Liquid Glass",
+    "glassReduced": "Reduced Transparency",
+    "reducedHint": "Simulates the OS Reduce Transparency opaque fallback across every GlassSurface."
+  },
   "preview": {
     "badge": "Phase 1 Foundation",
     "cityLabel": "Caracas, VE",
-    "cardTitle": "Warm Editorial + Apple Glass",
+    "cardTitle": "Halftone Cyan + Apple Glass",
     "cardBody": "Switch between Light/Dark mode, toggle English & Español LATAM, or swap the entire brand palette from a single token.",
     "themeSection": "Appearance",
     "languageSection": "Language",
@@ -16,6 +75,7 @@
     "statusBeenThere": "Been There",
     "statusWantToGo": "Want to Go",
     "presets": {
+      "halftoneCyan": "Halftone Cyan",
       "terracotta": "Terracotta",
       "amber": "Amber",
       "violet": "Violet",

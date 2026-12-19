@@ -17,7 +17,7 @@
     "android": {
       "package": "com.beenthere.app",
       "adaptiveIcon": {
-        "backgroundColor": "#D95D39",
+        "backgroundColor": "#00A3D9",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -28,7 +28,8 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-localization"
+      "expo-localization",
+      "expo-router"
     ]
   }
 }

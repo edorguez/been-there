@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# ExpoKit Pro commercial source (hydrated via `pnpm --filter mobile expokit:sync` or EXPO_KIT_TOKEN in CI)
+src/components/ui/glass.tsx
+src/components/ui/glass-*.tsx
+src/components/ui/map.tsx

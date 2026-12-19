@@ -37,12 +37,12 @@
   - Viewport bounding-box (`min_lat/max_lat/min_lng/max_lng`), radius from GPS, city/zona, category, multi-tag (`AND`/`OR`), max budget, status, open-now filter, fuzzy name search (`pg_trgm`), and Redis query caching.
 - [x] **T2.5 — S3/MinIO/R2 Presigned Uploads, Lists API & Shared TS SDK** *(Depends on: T2.4)*
   - Direct presigned photo/menu upload URLs, photo attachment/deletion, Personal Lists CRUD, OpenAPI export -> regenerate `packages/api-client/`, full Postgres/PostGIS + Redis integration test suite.
-- [ ] **🛑 HUMAN CHECKPOINT 2:** Open Checkpoint 2 PR, confirm CI passes, pause for human review & merge.
+- [x] **🛑 HUMAN CHECKPOINT 2** — [PR #2](https://github.com/edorguez/been-there/pull/2) passed CI and merged into `main`.
 
 ---
 
 ## Phase 3 — Onboarding, Interactive Map & Signature Mobile UI
-**Branch:** `feat/phase-3-mobile-core` | **Checkpoint PR:** `#3`
+**Branch:** `feat/phase-3-mobile-core`
 
 - [ ] **T3.1 — Expo Router, ExpoKit Pro Glass & Unistyles Theme Integration** *(Depends on: Checkpoint 2)*
   - In `apps/mobile`, authenticate the ExpoKit CLI locally, add Glass and Map, and verify the Explore demo runs on iOS and Android development builds. Check [Pro terms](https://expokit.in/terms) before publishing source in this public MIT repository. Keep credentials private and document reproducible CI setup.
@@ -55,15 +55,17 @@
   - Use `MapMarker` for animated photo pins with status, verdict and focus states. Use `MapClusters` for counts and tap-to-expand behavior.
   - Test denied GPS, rapid pans with out-of-order results, coordinate ordering, dense clusters, empty results and tile outages. Validate tile terms, cost and attribution.
 - [ ] **T3.4 — Frosted-Glass Bottom Sheet & Rich Place Detail Screen** *(Depends on: T3.3)*
-  - Three-detent ExpoKit Glass sheet with two-way pin/card selection and camera insets that keep focused places visible, swipeable cards, rich Place Detail view (photo carousel, price, verdict, hours, tags, menu, external links, visit log).
+  - Build the three-detent ExpoKit Glass sheet, swipeable cards and Place Detail view (photo carousel, price, verdict, hours, tags, menu, external links, visit log).
+  - At each sheet height, tap a pin and verify its card appears. Swipe to another card and verify its pin stays visible above the sheet. Resize the sheet and confirm the same place stays selected.
 - [ ] **T3.5 — Multi-Filter Search, Unity LevelPlay Banner & Live EN/ES Switcher** *(Depends on: T3.4)*
   - Full filter sheet (Category, Activities, Custom Tags, Budget slider, Status, Open Now), Settings screen with live `es-419` / `en-US` toggle & Dark/Light mode, policy-compliant `AdBannerSlot` (Unity LevelPlay). Verify tile credits remain visible at all three sheet positions with and without ads.
+  - Filter out the selected place and verify the pin and card selection clear together. Check that Glass controls, labels and tile credits remain legible over light and dark maps with reduced transparency on and off.
 - [ ] **🛑 HUMAN CHECKPOINT 3:** Open Checkpoint 3 PR, confirm CI passes, pause for human review & merge.
 
 ---
 
 ## Phase 4 — Smart Place Capture & "Tonight Mode"
-**Branch:** `feat/phase-4-smart-capture` | **Checkpoint PR:** `#4`
+**Branch:** `feat/phase-4-smart-capture`
 
 - [ ] **T4.1 — 5-Second GPS "I'm Here" & Manual Place Create/Edit Flow** *(Depends on: Checkpoint 3)*
   - One-tap GPS pin drop, picker using the T3.3 ExpoKit map, photo gallery/camera upload via presigned R2/MinIO URL, custom tag creation inline.
@@ -78,10 +80,11 @@
 ---
 
 ## Phase 5 — Offline Resilience, Store Assets & Production Launch
-**Branch:** `feat/phase-5-launch` | **Checkpoint PR:** `#5`
+**Branch:** `feat/phase-5-launch`
 
 - [ ] **T5.1 — Offline MMKV Query Persistence, Optimistic Updates & UI Polish** *(Depends on: Checkpoint 4)*
   - Instant offline startup with cached pins/places, optimistic favorite/status toggles, empty/error states, accessibility & 60fps animation audit.
+  - Test Explore with tile requests blocked, then with the device offline. Verify the sheet still opens matching places, identifies cached results and shows a clear empty state when no data is available.
 - [ ] **T5.2 — App Logo/Icon & App Store / Google Play Screenshots** *(Depends on: T5.1)*
   - Generate brand icon/adaptive icon (`logo-design` skill) and exportable iOS & Android store screenshots (`app-store-screenshots` skill) + EAS production build profiles.
 - [ ] **T5.3 — E2E Verification & Production Hetzner VPS Deployment Stack** *(Depends on: T5.2)*

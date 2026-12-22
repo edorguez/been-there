@@ -5,8 +5,10 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/edorguez/been-there/backend/internal/platform/auth"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/edorguez/been-there/backend/internal/platform/db/sqlcdb"
 )
@@ -37,6 +39,10 @@ func (r *PostgresRepository) UpsertByClerkID(ctx context.Context, in UpsertByCle
 		AvatarUrl:   in.AvatarURL,
 	})
 	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "BT001" {
+			return Profile{}, auth.ErrAccountDeleted
+		}
 		return Profile{}, fmt.Errorf("upsert user by clerk id: %w", err)
 	}
 	return mapUser(row), nil

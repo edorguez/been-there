@@ -47,12 +47,12 @@ describe("i18n configuration (en-US & es-419)", () => {
   it("switches languages cleanly at runtime", async () => {
     await setAppLanguage("es-419");
     expect(i18n.language).toBe("es-419");
-    expect(i18n.t("preview.statusBeenThere")).toBe("Ya Fui");
-    expect(i18n.t("preview.presets.terracotta")).toBe("Terracota");
+    expect(i18n.t("settings.change")).toBe("Cambiar avatar");
+    expect(i18n.t("settings.delete")).toBe("Eliminar cuenta");
 
     await setAppLanguage("en-US");
     expect(i18n.language).toBe("en-US");
-    expect(i18n.t("preview.statusBeenThere")).toBe("Been There");
-    expect(i18n.t("preview.presets.terracotta")).toBe("Terracotta");
+    expect(i18n.t("settings.change")).toBe("Change avatar");
+    expect(i18n.t("settings.delete")).toBe("Delete account");
   });
 });

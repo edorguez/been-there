@@ -1,59 +1,17 @@
-import * as SecureStore from "expo-secure-store";
-import { Platform } from "react-native";
-
+import { readItem, writeItem } from "@/lib/preferences";
 export const DEFAULT_FALLBACK_CITY = "Caracas";
 
 const ONBOARDING_COMPLETED_KEY = "beenthere.onboarding.completed";
 const FALLBACK_CITY_KEY = "beenthere.onboarding.fallbackCity";
-
-const memoryStore = new Map<string, string>();
-
-async function readItem(key: string): Promise<string | null> {
-  if (Platform.OS === "web") {
-    return memoryStore.get(key) ?? null;
-  }
-  try {
-    return await SecureStore.getItemAsync(key);
-  } catch {
-    return memoryStore.get(key) ?? null;
-  }
-}
-
-async function writeItem(key: string, value: string): Promise<void> {
-  memoryStore.set(key, value);
-  if (Platform.OS === "web") {
-    return;
-  }
-  try {
-    await SecureStore.setItemAsync(key, value);
-  } catch {
-    // Fall back to in-memory store when SecureStore is unavailable.
-  }
-}
-
-async function deleteItem(key: string): Promise<void> {
-  memoryStore.delete(key);
-  if (Platform.OS === "web") {
-    return;
-  }
-  try {
-    await SecureStore.deleteItemAsync(key);
-  } catch {
-    // Gracefully ignore deletion failures in unsupported environments.
-  }
-}
 
 export async function getHasCompletedOnboarding(): Promise<boolean> {
   const value = await readItem(ONBOARDING_COMPLETED_KEY);
   return value === "true";
 }
 
-export async function setHasCompletedOnboarding(
-  completed: boolean
-): Promise<void> {
-  await writeItem(ONBOARDING_COMPLETED_KEY, completed ? "true" : "false");
+export async function completeOnboarding(): Promise<void> {
+  await writeItem(ONBOARDING_COMPLETED_KEY, "true");
 }
-
 export async function getFallbackCity(): Promise<string> {
   const value = await readItem(FALLBACK_CITY_KEY);
   return value && value.trim().length > 0 ? value : DEFAULT_FALLBACK_CITY;
@@ -62,13 +20,6 @@ export async function getFallbackCity(): Promise<string> {
 export async function setFallbackCity(city: string): Promise<void> {
   const normalized = city.trim() || DEFAULT_FALLBACK_CITY;
   await writeItem(FALLBACK_CITY_KEY, normalized);
-}
-
-export async function resetOnboardingState(): Promise<void> {
-  await Promise.all([
-    deleteItem(ONBOARDING_COMPLETED_KEY),
-    deleteItem(FALLBACK_CITY_KEY),
-  ]);
 }
 
 export type InitialRoute = "/onboarding" | "/(auth)/sign-in" | "/(tabs)" | null;

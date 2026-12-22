@@ -63,6 +63,10 @@
     "toast": {
       "version": "0.6.0",
       "kitVersion": 6
+    },
+    "avatar-picker": {
+      "version": "0.7.0",
+      "kitVersion": 6
     }
   },
   "files": {
@@ -78,6 +82,9 @@
     "src/components/ui/chip-group.tsx": "050951812167709a2ea47de67fbd9c78b068e77f8d00435cccef5c6a021edb23",
     "src/components/ui/dialog.tsx": "2ff435677e9a7a82bf717c2ac168d4e6fba545000834d0610fe75a4b0b016561",
     "src/components/ui/skeleton.tsx": "a6b5ef43ab79bde7fcf1f3ba3c447c9c5e94de068dd2481589ddaa96eaf83bf5",
-    "src/components/ui/toast.tsx": "c322203c0c51bd501eadce5d0cb717278a8e739e2fe0e3a6b6d2bb64ba064f15"
+    "src/components/ui/toast.tsx": "c322203c0c51bd501eadce5d0cb717278a8e739e2fe0e3a6b6d2bb64ba064f15",
+    "src/components/ui/avatar-picker.tsx": "c81467a4f4bf139980688ebf028e9b444e2bcc4a10902e02b9c5d9e65097b578",
+    "src/lib/avatars/catalog.tsx": "1fe9a88c4f2f9c9a1c0df28b5390fec3abe0711519d61d2d61237e09674728c6",
+    "src/lib/avatars/pixel.tsx": "3906a796b689b23734371f315a66c68d38a7abf10a17853623ca12a22fd9c864"
   }
 }

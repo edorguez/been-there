@@ -11,6 +11,36 @@ import (
 	"github.com/google/uuid"
 )
 
+const claimAccountDeletion = `-- name: ClaimAccountDeletion :one
+UPDATE account_deletions SET next_attempt = NOW() + INTERVAL '2 minutes'
+WHERE user_id = (
+    SELECT d.user_id FROM account_deletions d WHERE d.next_attempt <= NOW()
+    ORDER BY d.next_attempt LIMIT 1 FOR UPDATE SKIP LOCKED
+)
+RETURNING user_id, clerk_user_id, identity_deleted, next_attempt
+`
+
+func (q *Queries) ClaimAccountDeletion(ctx context.Context) (AccountDeletion, error) {
+	row := q.db.QueryRow(ctx, claimAccountDeletion)
+	var i AccountDeletion
+	err := row.Scan(
+		&i.UserID,
+		&i.ClerkUserID,
+		&i.IdentityDeleted,
+		&i.NextAttempt,
+	)
+	return i, err
+}
+
+const finishAccountDeletion = `-- name: FinishAccountDeletion :exec
+DELETE FROM account_deletions WHERE user_id = $1
+`
+
+func (q *Queries) FinishAccountDeletion(ctx context.Context, userID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, finishAccountDeletion, userID)
+	return err
+}
+
 const getUserByClerkID = `-- name: GetUserByClerkID :one
 SELECT
     id,
@@ -77,6 +107,38 @@ func (q *Queries) GetUserByID(ctx context.Context, id uuid.UUID) (User, error) {
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const identityDeleted = `-- name: IdentityDeleted :exec
+UPDATE account_deletions SET identity_deleted = TRUE, next_attempt = NOW() + INTERVAL '20 minutes'
+WHERE user_id = $1
+`
+
+func (q *Queries) IdentityDeleted(ctx context.Context, userID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, identityDeleted, userID)
+	return err
+}
+
+const requestAccountDeletion = `-- name: RequestAccountDeletion :execrows
+WITH removed AS (
+    DELETE FROM users WHERE users.id = $1 AND users.clerk_user_id = $2
+    RETURNING id, clerk_user_id
+)
+INSERT INTO account_deletions (user_id, clerk_user_id)
+SELECT id, clerk_user_id FROM removed
+`
+
+type RequestAccountDeletionParams struct {
+	UserID      uuid.UUID `json:"user_id"`
+	ClerkUserID string    `json:"clerk_user_id"`
+}
+
+func (q *Queries) RequestAccountDeletion(ctx context.Context, arg RequestAccountDeletionParams) (int64, error) {
+	result, err := q.db.Exec(ctx, requestAccountDeletion, arg.UserID, arg.ClerkUserID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const updateUserPreferences = `-- name: UpdateUserPreferences :one

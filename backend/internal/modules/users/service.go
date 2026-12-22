@@ -13,7 +13,8 @@ import (
 
 // Service orchestrates user provisioning and profile/preferences management.
 type Service struct {
-	repo Repository
+	repo      Repository
+	deletions *Deletions
 }
 
 // NewService creates a users Service.

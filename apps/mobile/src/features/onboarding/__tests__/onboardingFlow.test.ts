@@ -6,10 +6,9 @@ import {
   DEFAULT_FALLBACK_CITY,
   getFallbackCity,
   getHasCompletedOnboarding,
-  resetOnboardingState,
   resolveInitialRoute,
   setFallbackCity,
-  setHasCompletedOnboarding,
+  completeOnboarding,
 } from "../onboardingStorage";
 import {
   requestLocationPermission,
@@ -22,9 +21,6 @@ jest.mock("expo-secure-store", () => {
     getItemAsync: jest.fn(async (key: string) => store.get(key) ?? null),
     setItemAsync: jest.fn(async (key: string, value: string) => {
       store.set(key, value);
-    }),
-    deleteItemAsync: jest.fn(async (key: string) => {
-      store.delete(key);
     }),
   };
 });
@@ -49,7 +45,6 @@ jest.mock("expo-tracking-transparency", () => ({
 
 describe("Onboarding routing, persistence & permissions", () => {
   beforeEach(async () => {
-    await resetOnboardingState();
     jest.clearAllMocks();
   });
 
@@ -59,7 +54,7 @@ describe("Onboarding routing, persistence & permissions", () => {
         isAuthLoaded: false,
         isSignedIn: false,
         hasCompletedOnboarding: false,
-      })
+      }),
     ).toBeNull();
 
     expect(
@@ -67,7 +62,7 @@ describe("Onboarding routing, persistence & permissions", () => {
         isAuthLoaded: true,
         isSignedIn: false,
         hasCompletedOnboarding: null,
-      })
+      }),
     ).toBeNull();
 
     expect(
@@ -75,7 +70,7 @@ describe("Onboarding routing, persistence & permissions", () => {
         isAuthLoaded: true,
         isSignedIn: false,
         hasCompletedOnboarding: false,
-      })
+      }),
     ).toBe("/onboarding");
 
     expect(
@@ -83,7 +78,7 @@ describe("Onboarding routing, persistence & permissions", () => {
         isAuthLoaded: true,
         isSignedIn: true,
         hasCompletedOnboarding: false,
-      })
+      }),
     ).toBe("/onboarding");
 
     expect(
@@ -91,7 +86,7 @@ describe("Onboarding routing, persistence & permissions", () => {
         isAuthLoaded: true,
         isSignedIn: false,
         hasCompletedOnboarding: true,
-      })
+      }),
     ).toBe("/(auth)/sign-in");
 
     expect(
@@ -99,7 +94,7 @@ describe("Onboarding routing, persistence & permissions", () => {
         isAuthLoaded: true,
         isSignedIn: true,
         hasCompletedOnboarding: true,
-      })
+      }),
     ).toBe("/(tabs)");
   });
 
@@ -107,17 +102,13 @@ describe("Onboarding routing, persistence & permissions", () => {
     expect(await getHasCompletedOnboarding()).toBe(false);
     expect(await getFallbackCity()).toBe(DEFAULT_FALLBACK_CITY);
 
-    await setHasCompletedOnboarding(true);
+    await completeOnboarding();
     await setFallbackCity("Valencia");
 
     expect(await getHasCompletedOnboarding()).toBe(true);
     expect(await getFallbackCity()).toBe("Valencia");
 
     await setFallbackCity("   ");
-    expect(await getFallbackCity()).toBe("Caracas");
-
-    await resetOnboardingState();
-    expect(await getHasCompletedOnboarding()).toBe(false);
     expect(await getFallbackCity()).toBe("Caracas");
   });
 
@@ -134,7 +125,8 @@ describe("Onboarding routing, persistence & permissions", () => {
   });
 
   it("handles iOS ATT requests and returns unavailable on non-iOS platforms", async () => {
-    const req = TrackingTransparency.requestTrackingPermissionsAsync as jest.Mock;
+    const req =
+      TrackingTransparency.requestTrackingPermissionsAsync as jest.Mock;
     const originalOS = Platform.OS;
 
     Object.defineProperty(Platform, "OS", { value: "android" });

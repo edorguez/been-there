@@ -920,7 +920,7 @@ function IslandToaster({ store, toasts, duration, offset, haptics, reduceMotion,
 
   const bg = dark ? mix('#000000', colors.foreground, 0.05) : '#000000';
   const fg = readableOn(bg);
-  const tone = !shown || shown.type === 'default' || shown.type === 'loading' ? mix(fg, bg, 0.25) : toneOf(shown.type, colors, true);
+  const tone = !shown || shown.type === 'default' || shown.type === 'loading' ? mix(fg, bg, 0.25) : toneOf(shown.type, colors);
   const capR = radius.capsule(CAP_H);
   const cardR = Math.max(capR, radius.scale(30));
 
@@ -1063,14 +1063,14 @@ function mix(a: string, b: string, t: number) {
   return toHex(x.map((v, i) => v + ((y[i] ?? v) - v) * t));
 }
 
-function toneOf(type: ToastType, c: Colors, dark: boolean) {
+function toneOf(type: ToastType, c: Colors) {
   const tones: Record<ToastType, string> = {
     default: c.foreground,
     loading: c.mutedForeground,
     success: c.success,
     error: c.danger,
     warning: c.warning,
-    info: dark ? '#60a5fa' : '#2563eb',
+    info: c.info,
   };
   return tones[type];
 }
@@ -1096,7 +1096,7 @@ interface Look {
 }
 
 function theme(variant: Exclude<ToasterVariant, 'island'>, type: ToastType, c: Colors, dark: boolean): Look {
-  const tone = toneOf(type, c, dark);
+  const tone = toneOf(type, c);
   if (variant === 'minimal') {
     return {
       bg: c.foreground,

@@ -2485,6 +2485,33 @@
       }
     },
     "/v1/me": {
+      "delete": {
+        "operationId": "delete-me",
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Delete my data and queue permanent identity and media removal",
+        "tags": [
+          "Users"
+        ]
+      },
       "get": {
         "description": "Returns the authenticated user's profile and preferences, lazily provisioning the account on first Clerk sign-in.",
         "operationId": "get-me",

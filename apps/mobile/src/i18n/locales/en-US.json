@@ -24,24 +24,8 @@
     "settings": "Settings"
   },
   "explore": {
-    "badge": "Phase 3 · Ready",
-    "cityLabel": "Caracas, VE",
-    "title": "Halftone Cyan + Liquid Glass",
-    "subtitle": "Built on ExpoKit Pro components and Unistyles single-variable theming.",
-    "mapReadyTitle": "Map → Explore Wired",
-    "mapReadyBody": "ExpoKit Pro Map, MapMarker, and MapClusters are installed and ready for viewport discovery in T3.3.",
     "statusBeenThere": "Been There",
-    "statusWantToGo": "Want to Go",
-    "ctaExplore": "Preview Glass Surface",
-    "ctaToastMessage": "Halftone Cyan glass token active",
-    "filterLabel": "Quick Filter Preview",
-    "filters": {
-      "all": "All",
-      "bars": "Bars",
-      "food": "Food",
-      "music": "Live Music"
-    },
-    "skeletonLabel": "Loading state preview"
+    "statusWantToGo": "Want to Go"
   },
   "map": {
     "accessibilityLabel": "Interactive city map",
@@ -66,7 +50,7 @@
     "openNow": "Open Now",
     "viewDetails": "Tap again for details",
     "emptyTitle": "Nothing saved in this view yet",
-    "emptyBody": "Pan the map, pick another city, or add your first spot in Phase 4.",
+    "emptyBody": "Move the map, switch cities or save your first spot.",
     "detent": {
       "collapsed": "Peek",
       "half": "Half",
@@ -252,33 +236,36 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Live theme, language, and accessibility controls.",
     "appearanceSection": "Appearance",
     "languageSection": "Language",
-    "paletteSection": "Brand Accent (1-variable theme)",
-    "accessibilitySection": "Glass Transparency",
-    "accountSection": "Onboarding & Account",
     "lightMode": "Light",
     "darkMode": "Dark",
-    "glassNormal": "Liquid Glass",
-    "glassReduced": "Reduced Transparency",
-    "reducedHint": "Simulates the OS Reduce Transparency opaque fallback across every GlassSurface.",
-    "replayOnboarding": "Replay Onboarding",
-    "signOut": "Sign Out",
-    "signOutDone": "Signed out"
+    "signOutDone": "Signed out",
+    "profile": "My profile",
+    "change": "Change avatar",
+    "delete": "Delete account",
+    "warning": "Your account, saved places, lists and photos will be permanently deleted. This cannot be undone.",
+    "logoutPrompt": "Log out on this device?",
+    "signOut": "Log out",
+    "deleted": "Account deletion requested",
+    "failed": "Something went wrong. Please try again.",
+    "deleteFailed": "Could not confirm deletion. Check your connection and try again.",
+    "english": "English",
+    "spanish": "Español",
+    "logoutFailed": "Deletion was requested. Please try logging out again."
   },
   "onboarding": {
     "stepBadge": "Step {{current}} of {{total}}",
     "skip": "Skip",
-    "next": "Next",
+    "next": "Continue",
     "getStarted": "Continue to Sign In",
     "slides": {
-      "radarTitle": "Your personal city radar",
-      "radarBody": "Keep every spot you loved or want to try on a living map built around photo pins and smart clusters.",
-      "captureTitle": "Save spots in seconds",
-      "captureBody": "Drop a pin from GPS, share a Google Maps link, or import an Instagram screenshot without typing.",
-      "tonightTitle": "Smart filters & Tonight Mode",
-      "tonightBody": "Filter by mood, tags, budget, and open hours — or spin Pick for Us when nobody can decide."
+      "radarTitle": "Your city, saved.",
+      "radarBody": "Keep cafés, hikes and hidden gems on one personal map.",
+      "captureTitle": "Save a spot in seconds.",
+      "captureBody": "Share a link, import a screenshot or drop a pin where you are.",
+      "tonightTitle": "Where to tonight?",
+      "tonightBody": "Filter by mood and budget or give the wheel a spin."
     },
     "permissions": {
       "badge": "Permissions",
@@ -319,26 +306,5 @@
     "continuePreview": "Preview App Shell",
     "errorGeneric": "Authentication failed. Please try again.",
     "errorMissingFields": "Fill in all required fields."
-  },
-  "preview": {
-    "badge": "Phase 1 Foundation",
-    "cityLabel": "Caracas, VE",
-    "cardTitle": "Halftone Cyan + Apple Glass",
-    "cardBody": "Switch between Light/Dark mode, toggle English & Español LATAM, or swap the entire brand palette from a single token.",
-    "themeSection": "Appearance",
-    "languageSection": "Language",
-    "paletteSection": "Brand Accent (1-variable theme)",
-    "lightMode": "Light",
-    "darkMode": "Dark",
-    "statusBeenThere": "Been There",
-    "statusWantToGo": "Want to Go",
-    "presets": {
-      "halftoneCyan": "Halftone Cyan",
-      "terracotta": "Terracotta",
-      "amber": "Amber",
-      "violet": "Violet",
-      "emerald": "Emerald",
-      "cobalt": "Cobalt"
-    }
   }
 }

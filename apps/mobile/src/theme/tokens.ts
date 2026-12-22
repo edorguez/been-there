@@ -1,12 +1,4 @@
-import {
-  ACTIVE_BRAND_PRESET,
-  CUSTOM_BRAND_SEED_HEX,
-  resolveBrandPalette,
-  resolveSurfacePalette,
-  type BrandColorScale,
-  type BrandPresetName,
-} from "./brandPalette";
-
+import { ACTIVE_BRAND_PRESET, type BrandColorScale } from "./brandPalette";
 export interface AppTheme {
   mode: "light" | "dark";
   colors: {
@@ -15,7 +7,6 @@ export interface AppTheme {
       canvas: string;
       elevated: string;
       subtle: string;
-      glass: string;
       glassBorder: string;
     };
     text: {
@@ -83,13 +74,9 @@ const sharedMetrics = {
   },
 };
 
-export function createThemes(
-  preset: BrandPresetName = ACTIVE_BRAND_PRESET,
-  customSeedHex: string | null = CUSTOM_BRAND_SEED_HEX
-): { light: AppTheme; dark: AppTheme } {
-  const brand = resolveBrandPalette(preset, customSeedHex);
-  const surfaces = resolveSurfacePalette(preset, customSeedHex);
-
+function createThemes(): { light: AppTheme; dark: AppTheme } {
+  const brand = ACTIVE_BRAND_PRESET;
+  const { surfaces } = brand;
   return {
     light: {
       mode: "light",
@@ -99,7 +86,6 @@ export function createThemes(
           canvas: surfaces.light.canvas,
           elevated: surfaces.light.elevated,
           subtle: surfaces.light.subtle,
-          glass: surfaces.light.glass,
           glassBorder: surfaces.light.glassBorder,
         },
         text: {
@@ -128,7 +114,6 @@ export function createThemes(
           canvas: surfaces.dark.canvas,
           elevated: surfaces.dark.elevated,
           subtle: surfaces.dark.subtle,
-          glass: surfaces.dark.glass,
           glassBorder: surfaces.dark.glassBorder,
         },
         text: {

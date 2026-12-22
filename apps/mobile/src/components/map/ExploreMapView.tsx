@@ -178,7 +178,7 @@ export function ExploreMapView({
               {activeCityLabel}
             </Text>
           </Pressable>
-          <Badge variant="soft" tone="accent">
+          <Badge variant="soft" color={theme.colors.brand.primary}>
             {isLoading
               ? t("map.loadingBadge")
               : t("map.countBadge", { count: places.length })}
@@ -219,11 +219,9 @@ export function ExploreMapView({
         {onQuickAdd && (
           <View style={{ alignSelf: "flex-start" }}>
             <Button
-              variant="gradient"
+              variant="primary"
               size="sm"
               pill
-              color={theme.colors.brand.gradientStart}
-              gradientTo={theme.colors.brand.gradientEnd}
               onPress={onQuickAdd}
             >
               {t("editor.addHereButton")}

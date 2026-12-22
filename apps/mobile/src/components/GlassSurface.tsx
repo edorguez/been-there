@@ -19,7 +19,7 @@ export interface GlassSurfaceProps extends ViewProps {
 /**
  * Reusable Apple Liquid Glass surface bound to our Unistyles tokens.
  * Automatically degrades to a high-contrast opaque elevated View when
- * system Reduce Transparency (or the in-app preview toggle) is active.
+ * system Reduce Transparency is active.
  */
 export function GlassSurface({
   variant = "regular",

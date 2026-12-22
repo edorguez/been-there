@@ -10,7 +10,7 @@
 - 🏷️ **3-Layer Taxonomy + Custom Tags:** Filter by primary category (*Bar, Nightclub, Restaurant, Cinema...*), multi-select activities (*Pool, Bowling, Burgers, Live Music...*), practical attributes (*Valet, Open Late, Reservation*), and your own custom tags.
 - ⚡ **Zero-Friction Place Capture:** Log via 5-second GPS *"I'm Here"*, Google Maps search / Share Sheet link, AI Instagram screenshot/menu extraction (Gemini Vision), or manual entry.
 - 🎲 **"Tonight Mode":** Filter by mood, budget (`$/person`), and open status — or spin **"Pick for Us"** with haptic feedback.
-- 🎨 **One-Variable Theme Switching:** Warm editorial terracotta/amber by default (Light & Dark modes), designed so changing **one variable** (`ACTIVE_BRAND_PRESET`) re-themes the entire app instantly.
+- 🎨 **[Mobile design](docs/MOBILE-DESIGN.md)** — Light and dark canvases, solid cards, glass navigation, illustrated onboarding and pixel avatars.
 - 🌍 **Bilingual:** Live switching between **Spanish (LATAM `es-419`)** and **English (US `en-US`)**.
 
 ## 🏗️ Monorepo Structure

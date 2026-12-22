@@ -24,24 +24,8 @@
     "settings": "Ajustes"
   },
   "explore": {
-    "badge": "Fase 3 · Listo",
-    "cityLabel": "Caracas, VE",
-    "title": "Cian Semitono + Liquid Glass",
-    "subtitle": "Construido con componentes ExpoKit Pro y tema Unistyles de una sola variable.",
-    "mapReadyTitle": "Mapa → Explorar listo",
-    "mapReadyBody": "ExpoKit Pro Map, MapMarker y MapClusters están instalados y listos para el descubrimiento en T3.3.",
     "statusBeenThere": "Ya Fui",
-    "statusWantToGo": "Quiero Ir",
-    "ctaExplore": "Probar superficie Glass",
-    "ctaToastMessage": "Token Glass Cian Semitono activo",
-    "filterLabel": "Vista previa de filtros",
-    "filters": {
-      "all": "Todos",
-      "bars": "Bares",
-      "food": "Comida",
-      "music": "Música en vivo"
-    },
-    "skeletonLabel": "Vista previa de carga"
+    "statusWantToGo": "Quiero Ir"
   },
   "map": {
     "accessibilityLabel": "Mapa interactivo de la ciudad",
@@ -66,7 +50,7 @@
     "openNow": "Abierto ahora",
     "viewDetails": "Toca de nuevo para detalles",
     "emptyTitle": "Aún no hay lugares en esta zona",
-    "emptyBody": "Mueve el mapa, elige otra ciudad o guarda tu primer lugar en la Fase 4.",
+    "emptyBody": "Mueve el mapa, cambia de ciudad o guarda tu primer lugar.",
     "detent": {
       "collapsed": "Mínimo",
       "half": "Medio",
@@ -252,33 +236,36 @@
   },
   "settings": {
     "title": "Ajustes",
-    "subtitle": "Controles en vivo de tema, idioma y accesibilidad.",
     "appearanceSection": "Apariencia",
     "languageSection": "Idioma",
-    "paletteSection": "Acento de marca (tema en 1 variable)",
-    "accessibilitySection": "Transparencia Glass",
-    "accountSection": "Inicio y Cuenta",
     "lightMode": "Claro",
     "darkMode": "Oscuro",
-    "glassNormal": "Liquid Glass",
-    "glassReduced": "Transparencia reducida",
-    "reducedHint": "Simula el respaldo opaco de accesibilidad en cada GlassSurface.",
-    "replayOnboarding": "Ver intro otra vez",
+    "signOutDone": "Sesión cerrada",
+    "profile": "Mi perfil",
+    "change": "Cambiar avatar",
+    "delete": "Eliminar cuenta",
+    "warning": "Se eliminarán tu cuenta, lugares, listas y fotos de forma permanente. Esta acción no se puede deshacer.",
+    "logoutPrompt": "¿Quieres cerrar sesión en este dispositivo?",
     "signOut": "Cerrar sesión",
-    "signOutDone": "Sesión cerrada"
+    "deleted": "Eliminación de cuenta solicitada",
+    "failed": "No pudimos completar la acción. Inténtalo de nuevo.",
+    "deleteFailed": "No pudimos confirmar la eliminación. Revisa tu conexión e inténtalo de nuevo.",
+    "english": "English",
+    "spanish": "Español",
+    "logoutFailed": "Se solicitó la eliminación. Vuelve a intentar cerrar sesión."
   },
   "onboarding": {
     "stepBadge": "Paso {{current}} de {{total}}",
     "skip": "Omitir",
-    "next": "Siguiente",
+    "next": "Continuar",
     "getStarted": "Continuar al acceso",
     "slides": {
-      "radarTitle": "Tu radar personal de la ciudad",
-      "radarBody": "Guarda cada lugar que amaste o quieres conocer en un mapa vivo con pines de fotos y clústeres fluidos.",
-      "captureTitle": "Guarda lugares en segundos",
-      "captureBody": "Marca tu GPS, comparte un enlace de Google Maps o sube una captura de Instagram sin escribir de más.",
-      "tonightTitle": "Filtros inteligentes y Modo Noche",
-      "tonightBody": "Filtra por plan, etiquetas, presupuesto y horario abierto — o usa Elige por Nosotros cuando nadie decide."
+      "radarTitle": "Tu ciudad, guardada.",
+      "radarBody": "Reúne tus cafés, rutas y rincones favoritos en un mapa personal.",
+      "captureTitle": "Guarda un lugar en segundos.",
+      "captureBody": "Comparte un enlace, importa una captura o marca tu ubicación.",
+      "tonightTitle": "¿Qué hacemos hoy?",
+      "tonightBody": "Filtra por ambiente y presupuesto o deja que la ruleta decida."
     },
     "permissions": {
       "badge": "Permisos",
@@ -319,26 +306,5 @@
     "continuePreview": "Explorar vista previa",
     "errorGeneric": "No se pudo iniciar sesión. Intenta de nuevo.",
     "errorMissingFields": "Completa todos los campos requeridos."
-  },
-  "preview": {
-    "badge": "Fase 1 · Base",
-    "cityLabel": "Caracas, VE",
-    "cardTitle": "Cian Semitono + Apple Glass",
-    "cardBody": "Cambia entre modo Claro/Oscuro, alterna Inglés y Español LATAM, o cambia la paleta completa de la app desde una sola variable.",
-    "themeSection": "Apariencia",
-    "languageSection": "Idioma",
-    "paletteSection": "Acento de marca (tema en 1 variable)",
-    "lightMode": "Claro",
-    "darkMode": "Oscuro",
-    "statusBeenThere": "Ya Fui",
-    "statusWantToGo": "Quiero Ir",
-    "presets": {
-      "halftoneCyan": "Cian Semitono",
-      "terracotta": "Terracota",
-      "amber": "Ámbar",
-      "violet": "Violeta",
-      "emerald": "Esmeralda",
-      "cobalt": "Cobalto"
-    }
   }
 }

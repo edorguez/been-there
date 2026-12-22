@@ -301,9 +301,11 @@
     "titleSignIn": "Bienvenido de nuevo",
     "titleSignUp": "Crea tu cuenta",
     "subtitle": "Tus lugares guardados son privados y se sincronizan en tus dispositivos con Clerk.",
-    "continueApple": "Iniciar con Apple",
     "continueGoogle": "Continuar con Google",
-    "orDivider": "o con correo",
+    "continueFacebook": "Continuar con Facebook",
+    "orDivider": "o con correo / usuario",
+    "identifierPlaceholder": "Correo o nombre de usuario",
+    "usernamePlaceholder": "Nombre de usuario",
     "emailPlaceholder": "Correo electrónico",
     "passwordPlaceholder": "Contraseña",
     "codePlaceholder": "Código de verificación (6 dígitos)",
@@ -313,10 +315,10 @@
     "switchToSignUp": "¿No tienes cuenta? Regístrate",
     "switchToSignIn": "¿Ya tienes cuenta? Inicia sesión",
     "unconfiguredTitle": "Clave de Clerk no configurada",
-    "unconfiguredBody": "Agrega EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY en apps/mobile/.env para activar acceso real con Apple, Google y correo.",
+    "unconfiguredBody": "Agrega EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY en apps/mobile/.env para activar acceso real con Google, Facebook, usuario y correo.",
     "continuePreview": "Explorar vista previa",
     "errorGeneric": "No se pudo iniciar sesión. Intenta de nuevo.",
-    "errorMissingFields": "Ingresa tu correo y contraseña."
+    "errorMissingFields": "Completa todos los campos requeridos."
   },
   "preview": {
     "badge": "Fase 1 · Base",

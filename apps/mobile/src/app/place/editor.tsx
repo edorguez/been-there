@@ -12,7 +12,7 @@ import {
 import type { Tag } from "@been-there/api-client";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUnistyles } from "react-native-unistyles";
@@ -73,7 +73,7 @@ export default function PlaceEditorScreen() {
   const { theme } = useUnistyles();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { getToken, isConfigured } = useAppAuth();
+  const { getToken, isConfigured, isLoaded, isSignedIn } = useAppAuth();
 
   const initialPreset = useMemo(() => getCityPresetByName(city), [city]);
 
@@ -115,7 +115,7 @@ export default function PlaceEditorScreen() {
 
   // Load GPS automatically in 5-second "I'm Here" mode.
   useEffect(() => {
-    if (!isGpsMode) {
+    if (!isGpsMode || !isSignedIn) {
       return;
     }
     let active = true;
@@ -141,7 +141,7 @@ export default function PlaceEditorScreen() {
     return () => {
       active = false;
     };
-  }, [isGpsMode]);
+  }, [isGpsMode, isSignedIn]);
 
   // Load existing place when editing.
   useEffect(() => {
@@ -368,6 +368,10 @@ export default function PlaceEditorScreen() {
       setIsSaving(false);
     }
   };
+
+  if (isLoaded && !isSignedIn) {
+    return <Redirect href="/(auth)/sign-in" />;
+  }
 
   return (
     <View style={styles.root}>

@@ -10,6 +10,7 @@ import {
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSignIn, useSignUp, useSSO } from "@clerk/clerk-expo";
+import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { useUnistyles } from "react-native-unistyles";
 
@@ -24,6 +25,16 @@ import { triggerImpactHaptic, triggerSelectionHaptic } from "@/lib/haptics";
 import { styles } from "./sign-in.styles";
 
 WebBrowser.maybeCompleteAuthSession();
+
+function getClerkErrorMessage(err: unknown, fallback: string): string {
+  if (err && typeof err === "object" && "errors" in err) {
+    const errors = (err as { errors?: { longMessage?: string; message?: string }[] }).errors;
+    const first = errors?.[0];
+    if (first?.longMessage) return first.longMessage;
+    if (first?.message) return first.message;
+  }
+  return fallback;
+}
 
 function ClerkSignInForm({
   mode,
@@ -40,29 +51,36 @@ function ClerkSignInForm({
   const { signUp, setActive: setSignUpActive, isLoaded: signUpLoaded } = useSignUp();
 
   const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [pendingVerification, setPendingVerification] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const handleOAuth = async (strategy: "oauth_apple" | "oauth_google") => {
+  const handleOAuth = async (strategy: "oauth_google" | "oauth_facebook") => {
     setBusy(true);
     try {
       void triggerImpactHaptic();
-      const { createdSessionId, setActive } = await startSSOFlow({ strategy });
+      const redirectUrl = Linking.createURL("/(tabs)", { scheme: "beenthere" });
+      const { createdSessionId, setActive } = await startSSOFlow({
+        strategy,
+        redirectUrl,
+      });
       if (createdSessionId && setActive) {
         await setActive({ session: createdSessionId });
         router.replace("/(tabs)");
       }
-    } catch {
-      toast.error(t("auth.errorGeneric"));
+    } catch (err) {
+      toast.error(getClerkErrorMessage(err, t("auth.errorGeneric")));
     } finally {
       setBusy(false);
     }
   };
 
   const handleEmailSubmit = async () => {
-    if (!email.trim() || !password.trim()) {
+    const trimmedEmail = email.trim();
+    const trimmedUsername = username.trim();
+    if (!trimmedEmail || !password.trim() || (mode === "sign-up" && !trimmedUsername)) {
       toast.error(t("auth.errorMissingFields"));
       return;
     }
@@ -72,7 +90,7 @@ function ClerkSignInForm({
       if (mode === "sign-in") {
         if (!signInLoaded) return;
         const attempt = await signIn.create({
-          identifier: email.trim(),
+          identifier: trimmedEmail,
           password,
         });
         if (attempt.status === "complete" && attempt.createdSessionId) {
@@ -83,12 +101,16 @@ function ClerkSignInForm({
         }
       } else {
         if (!signUpLoaded) return;
-        await signUp.create({ emailAddress: email.trim(), password });
+        await signUp.create({
+          emailAddress: trimmedEmail,
+          username: trimmedUsername,
+          password,
+        });
         await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
         setPendingVerification(true);
       }
-    } catch {
-      toast.error(t("auth.errorGeneric"));
+    } catch (err) {
+      toast.error(getClerkErrorMessage(err, t("auth.errorGeneric")));
     } finally {
       setBusy(false);
     }
@@ -107,8 +129,8 @@ function ClerkSignInForm({
       } else {
         toast.error(t("auth.errorGeneric"));
       }
-    } catch {
-      toast.error(t("auth.errorGeneric"));
+    } catch (err) {
+      toast.error(getClerkErrorMessage(err, t("auth.errorGeneric")));
     } finally {
       setBusy(false);
     }
@@ -122,18 +144,18 @@ function ClerkSignInForm({
           pill
           block
           disabled={busy}
-          onPress={() => handleOAuth("oauth_apple")}
+          onPress={() => handleOAuth("oauth_google")}
         >
-          {t("auth.continueApple")}
+          {t("auth.continueGoogle")}
         </Button>
         <Button
           variant="outline"
           pill
           block
           disabled={busy}
-          onPress={() => handleOAuth("oauth_google")}
+          onPress={() => handleOAuth("oauth_facebook")}
         >
-          {t("auth.continueGoogle")}
+          {t("auth.continueFacebook")}
         </Button>
       </View>
 
@@ -167,12 +189,27 @@ function ClerkSignInForm({
         </View>
       ) : (
         <View style={styles.socialStack}>
+          {mode === "sign-up" && (
+            <TextInput
+              value={username}
+              onChangeText={setUsername}
+              placeholder={t("auth.usernamePlaceholder")}
+              placeholderTextColor={theme.colors.text.muted}
+              autoCapitalize="none"
+              autoCorrect={false}
+              style={styles.input}
+            />
+          )}
           <TextInput
             value={email}
             onChangeText={setEmail}
-            placeholder={t("auth.emailPlaceholder")}
+            placeholder={
+              mode === "sign-in"
+                ? t("auth.identifierPlaceholder")
+                : t("auth.emailPlaceholder")
+            }
             placeholderTextColor={theme.colors.text.muted}
-            keyboardType="email-address"
+            keyboardType={mode === "sign-up" ? "email-address" : "default"}
             autoCapitalize="none"
             autoCorrect={false}
             style={styles.input}
@@ -218,8 +255,6 @@ function ClerkSignInForm({
 
 export default function SignInScreen() {
   const { t } = useTranslation();
-  const { theme } = useUnistyles();
-  const router = useRouter();
   const { isConfigured } = useAppAuth();
   const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
 
@@ -258,19 +293,6 @@ export default function SignInScreen() {
                 <Text style={styles.noticeBody}>
                   {t("auth.unconfiguredBody")}
                 </Text>
-                <Button
-                  variant="gradient"
-                  color={theme.colors.brand.gradientStart}
-                  gradientTo={theme.colors.brand.gradientEnd}
-                  pill
-                  block
-                  onPress={() => {
-                    void triggerImpactHaptic();
-                    router.replace("/(tabs)");
-                  }}
-                >
-                  {t("auth.continuePreview")}
-                </Button>
               </GlassSurface>
             )}
           </ScrollView>

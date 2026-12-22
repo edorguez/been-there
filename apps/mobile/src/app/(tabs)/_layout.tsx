@@ -6,6 +6,7 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { useUnistyles } from "react-native-unistyles";
 
 import { GlassTabBar, type GlassTab } from "@/components/ui/glass-tab-bar";
+import { useAppAuth } from "@/features/auth/AuthProvider";
 import { triggerSelectionHaptic } from "@/lib/haptics";
 
 function ExploreIcon({ color, size }: { color: string; size: number }) {
@@ -126,6 +127,11 @@ function AppGlassTabBar({ state, emitter, navigateToTab, insets }: AppTabBarProp
 
 export default function TabsLayout() {
   const { t } = useTranslation();
+  const { isLoaded, isSignedIn } = useAppAuth();
+
+  if (!isLoaded || !isSignedIn) {
+    return null;
+  }
 
   return (
     <Tabs

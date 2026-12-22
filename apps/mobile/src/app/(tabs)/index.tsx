@@ -19,6 +19,7 @@ import { GlassBackdrop } from "@/components/ui/glass";
 import { GLASS_TAB_BAR_HEIGHT } from "@/components/ui/glass-tab-bar";
 import type { Camera, LngLat, MapViewHandle } from "@/components/ui/map";
 import { toast } from "@/components/ui/toast";
+import { useAppAuth } from "@/features/auth/AuthProvider";
 import {
   CITY_PRESETS,
   DEFAULT_CITY_PRESET,
@@ -55,6 +56,7 @@ export default function ExploreScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
+  const { isSignedIn } = useAppAuth();
   const mapRef = useRef<MapViewHandle | null>(null);
 
   const [activeCity, setActiveCity] = useState<CityPreset>(DEFAULT_CITY_PRESET);
@@ -285,6 +287,10 @@ export default function ExploreScreen() {
           }}
           onQuickAdd={() => {
             void triggerImpactHaptic();
+            if (!isSignedIn) {
+              router.push("/(auth)/sign-in");
+              return;
+            }
             router.push(`/place/editor?mode=gps&city=${encodeURIComponent(activeCity.name)}`);
           }}
           isPlaceDimmed={isPlaceDimmed}

@@ -14,10 +14,12 @@ import {
 } from "@/features/onboarding/onboardingStorage";
 import { AppThemeProvider } from "@/theme/AppThemeProvider";
 
+const APP_ROUTE_ROOTS = new Set(["(tabs)", "place", "list", "import"]);
+
 function AppNavigationGate() {
   const router = useRouter();
   const segments = useSegments();
-  const { isLoaded, isSignedIn, isConfigured } = useAppAuth();
+  const { isLoaded, isSignedIn } = useAppAuth();
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState<
     boolean | null
   >(null);
@@ -51,26 +53,22 @@ function AppNavigationGate() {
     }
 
     const currentRoot = segments[0];
-    // When Clerk isn't configured in local preview/dev, allow navigating into (tabs)
-    // after onboarding so the app shell stays inspectable.
-    if (!isConfigured && currentRoot === "(tabs)" && hasCompletedOnboarding) {
-      return;
-    }
+    const isInAppRoute = Boolean(currentRoot && APP_ROUTE_ROOTS.has(currentRoot));
 
     if (target === "/onboarding" && currentRoot !== "onboarding") {
       router.replace("/onboarding");
     } else if (target === "/(auth)/sign-in" && currentRoot !== "(auth)") {
       router.replace("/(auth)/sign-in");
-    } else if (target === "/(tabs)" && currentRoot !== "(tabs)") {
+    } else if (target === "/(tabs)" && !isInAppRoute) {
       router.replace("/(tabs)");
     }
-  }, [isLoaded, isSignedIn, isConfigured, hasCompletedOnboarding, segments, router]);
+  }, [isLoaded, isSignedIn, hasCompletedOnboarding, segments, router]);
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="onboarding" />
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="(auth)" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
       <Stack.Screen name="place/[id]" />
       <Stack.Screen name="place/editor" />
       <Stack.Screen name="import" />

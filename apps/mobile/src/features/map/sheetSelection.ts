@@ -74,13 +74,15 @@ export function snapDetentFromDrag(
   velocityY: number,
   heights: Record<SheetDetent, number>
 ): SheetDetent {
+  "worklet";
   // Dragging upward produces negative velocityY in screen coordinates.
   const projected = currentHeight - velocityY * 0.16;
 
+  const detents: readonly SheetDetent[] = ["collapsed", "half", "expanded"];
   let best: SheetDetent = "half";
   let smallestDistance = Number.POSITIVE_INFINITY;
 
-  for (const detent of SHEET_DETENT_ORDER) {
+  for (const detent of detents) {
     const distance = Math.abs(projected - heights[detent]);
     if (distance < smallestDistance) {
       smallestDistance = distance;

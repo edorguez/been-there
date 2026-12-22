@@ -1,14 +1,14 @@
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import type { Place } from "@been-there/api-client";
 import { useTranslation } from "react-i18next";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
-  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 
 import { GlassSurface } from "@/components/GlassSurface";
 import {
@@ -55,38 +55,51 @@ export function ExploreGlassSheet({
   const animatedHeight = useSharedValue(heights[detent]);
   const dragStartHeight = useSharedValue(heights[detent]);
 
-  const commitDetent = (next: SheetDetent) => {
-    if (next !== detent) {
-      void triggerSelectionHaptic();
-      onDetentChange(next);
-    }
-  };
+  const commitDetent = useCallback(
+    (next: SheetDetent) => {
+      if (next !== detent) {
+        void triggerSelectionHaptic();
+        onDetentChange(next);
+      }
+    },
+    [detent, onDetentChange]
+  );
 
-  const panGesture = Gesture.Pan()
-    .onStart(() => {
-      dragStartHeight.set(animatedHeight.value);
-    })
-    .onUpdate((event) => {
-      const next = dragStartHeight.value - event.translationY;
-      animatedHeight.set(
-        Math.max(heights.collapsed - 16, Math.min(heights.expanded + 16, next))
-      );
-    })
-    .onEnd((event) => {
-      const target = snapDetentFromDrag(
-        animatedHeight.value,
-        event.velocityY,
-        heights
-      );
-      animatedHeight.set(
-        withSpring(heights[target], {
-          damping: 26,
-          stiffness: 220,
-          mass: 0.85,
+  const panGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .onStart(() => {
+          "worklet";
+          dragStartHeight.set(animatedHeight.get());
         })
-      );
-      runOnJS(commitDetent)(target);
-    });
+        .onUpdate((event) => {
+          "worklet";
+          const next = dragStartHeight.get() - event.translationY;
+          animatedHeight.set(
+            Math.max(
+              heights.collapsed - 16,
+              Math.min(heights.expanded + 16, next)
+            )
+          );
+        })
+        .onEnd((event) => {
+          "worklet";
+          const target = snapDetentFromDrag(
+            animatedHeight.get(),
+            event.velocityY,
+            heights
+          );
+          animatedHeight.set(
+            withSpring(heights[target], {
+              damping: 26,
+              stiffness: 220,
+              mass: 0.85,
+            })
+          );
+          scheduleOnRN(commitDetent, target);
+        }),
+    [animatedHeight, commitDetent, dragStartHeight, heights]
+  );
 
   useEffect(() => {
     animatedHeight.set(

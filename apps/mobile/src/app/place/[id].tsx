@@ -68,7 +68,7 @@ export default function PlaceDetailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
-  const { getToken } = useAppAuth();
+  const { getToken, isSignedIn } = useAppAuth();
 
   const [place, setPlace] = useState<Place | null>(() =>
     id ? defaultOfflineCache.loadCachedPlaceDetail(id) : null
@@ -204,6 +204,10 @@ export default function PlaceDetailScreen() {
                   pill
                   onPress={() => {
                     void triggerSelectionHaptic();
+                    if (!isSignedIn) {
+                      router.push("/(auth)/sign-in");
+                      return;
+                    }
                     router.push(`/place/editor?id=${place.id}`);
                   }}
                 >

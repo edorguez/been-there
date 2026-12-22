@@ -301,9 +301,11 @@
     "titleSignIn": "Welcome back",
     "titleSignUp": "Create your account",
     "subtitle": "Your saved places stay private and synced across devices with Clerk.",
-    "continueApple": "Sign in with Apple",
     "continueGoogle": "Continue with Google",
-    "orDivider": "or with email",
+    "continueFacebook": "Continue with Facebook",
+    "orDivider": "or with email / username",
+    "identifierPlaceholder": "Email or username",
+    "usernamePlaceholder": "Username",
     "emailPlaceholder": "Email address",
     "passwordPlaceholder": "Password",
     "codePlaceholder": "6-digit verification code",
@@ -313,10 +315,10 @@
     "switchToSignUp": "Need an account? Sign Up",
     "switchToSignIn": "Already have an account? Sign In",
     "unconfiguredTitle": "Clerk key not configured",
-    "unconfiguredBody": "Add EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY to apps/mobile/.env to enable live Apple, Google, and Email authentication.",
+    "unconfiguredBody": "Add EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY to apps/mobile/.env to enable live Google, Facebook, Username, and Email authentication.",
     "continuePreview": "Preview App Shell",
     "errorGeneric": "Authentication failed. Please try again.",
-    "errorMissingFields": "Enter both your email and password."
+    "errorMissingFields": "Fill in all required fields."
   },
   "preview": {
     "badge": "Phase 1 Foundation",

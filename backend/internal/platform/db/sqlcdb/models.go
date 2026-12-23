@@ -11,6 +11,13 @@ import (
 	"github.com/google/uuid"
 )
 
+type AccountDeletion struct {
+	UserID          uuid.UUID `json:"user_id"`
+	ClerkUserID     string    `json:"clerk_user_id"`
+	IdentityDeleted bool      `json:"identity_deleted"`
+	NextAttempt     time.Time `json:"next_attempt"`
+}
+
 type EnrichmentJob struct {
 	ID              uuid.UUID       `json:"id"`
 	UserID          uuid.UUID       `json:"user_id"`

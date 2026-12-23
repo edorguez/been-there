@@ -273,9 +273,7 @@ export function PlaceFilterSheet({
             </View>
             <View style={styles.footerButton}>
               <Button
-                variant="gradient"
-                color={theme.colors.brand.gradientStart}
-                gradientTo={theme.colors.brand.gradientEnd}
+                variant="primary"
                 pill
                 block
                 onPress={handleApply}

@@ -22,11 +22,12 @@ import (
 
 // Common authentication errors.
 var (
-	ErrMissingToken   = errors.New("missing bearer token")
-	ErrMalformedToken = errors.New("malformed jwt token")
-	ErrInvalidToken   = errors.New("invalid jwt signature or algorithm")
-	ErrExpiredToken   = errors.New("jwt token has expired")
-	ErrMissingSubject = errors.New("jwt token missing subject (sub)")
+	ErrAccountDeleted  = errors.New("account deletion pending")
+	ErrMissingToken    = errors.New("missing bearer token")
+	ErrMalformedToken  = errors.New("malformed jwt token")
+	ErrInvalidToken    = errors.New("invalid jwt signature or algorithm")
+	ErrExpiredToken    = errors.New("jwt token has expired")
+	ErrMissingSubject  = errors.New("jwt token missing subject (sub)")
 	ErrUnauthenticated = errors.New("request is not authenticated")
 )
 
@@ -273,6 +274,14 @@ func NewHumaAuthMiddleware(api huma.API, verifier TokenVerifier, provisioner Use
 
 		if provisioner != nil {
 			provisioned, err := provisioner.EnsureUser(ctx.Context(), claims)
+			if errors.Is(err, ErrAccountDeleted) {
+				if ctx.Operation().OperationID == "delete-me" {
+					ctx.SetStatus(http.StatusAccepted)
+					return
+				}
+				_ = huma.WriteErr(api, ctx, http.StatusUnauthorized, "Account deletion pending")
+				return
+			}
 			if err != nil {
 				_ = huma.WriteErr(api, ctx, http.StatusInternalServerError, "Failed to provision authenticated user")
 				return

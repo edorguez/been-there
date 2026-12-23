@@ -5,10 +5,6 @@ export interface KitThemeConfig extends ThemeOverrides {
   scheme: ColorScheme;
 }
 
-/**
- * Pure adapter that maps our single-variable Unistyles AppTheme (Halftone Cyan
- * or any other preset in brandPalette.ts) directly into ExpoKit's KitProvider.
- */
 export function toKitThemeConfig(theme: AppTheme): KitThemeConfig {
   const scheme: ColorScheme = theme.mode;
   const schemeColors = {
@@ -26,7 +22,10 @@ export function toKitThemeConfig(theme: AppTheme): KitThemeConfig {
     secondary: theme.colors.background.subtle,
     secondaryForeground: theme.colors.text.primary,
     accent: theme.colors.brand.accent,
-    accentForeground: theme.colors.brand.onPrimary,
+    accentForeground:
+      theme.mode === "light"
+        ? theme.colors.text.primary
+        : theme.colors.brand.onPrimary,
     success: theme.colors.status.openNow,
     danger: theme.colors.status.danger,
     ring: theme.colors.brand.primary,

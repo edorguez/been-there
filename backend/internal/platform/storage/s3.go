@@ -3,6 +3,7 @@ package storage
 import (
 	"context"
 	"fmt"
+	"github.com/google/uuid"
 	"strings"
 	"time"
 
@@ -126,4 +127,26 @@ func (s *S3Store) DeleteObject(ctx context.Context, key string) error {
 func (s *S3Store) PublicURL(key string) string {
 	cleanKey := strings.TrimLeft(strings.TrimSpace(key), "/")
 	return s.publicURL + "/" + cleanKey
+}
+
+// DeleteUserMedia also removes uploads that were never attached to a place.
+func (s *S3Store) DeleteUserMedia(ctx context.Context, id uuid.UUID) error {
+	prefix := "users/" + id.String() + "/"
+	pages := s3.NewListObjectsV2Paginator(s.client, &s3.ListObjectsV2Input{Bucket: aws.String(s.bucket), Prefix: aws.String(prefix)})
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return fmt.Errorf("list user media: %w", err)
+		}
+		for _, item := range page.Contents {
+			key := aws.ToString(item.Key)
+			if !strings.HasPrefix(key, prefix) {
+				return fmt.Errorf("unexpected object prefix")
+			}
+			if err := s.DeleteObject(ctx, key); err != nil {
+				return fmt.Errorf("remove user media: %w", err)
+			}
+		}
+	}
+	return nil
 }

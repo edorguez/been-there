@@ -9,30 +9,12 @@ import React, {
 import { AccessibilityInfo, Platform } from "react-native";
 
 interface ReducedTransparencyContextValue {
-  /** Whether the user enabled system Reduce Transparency OR the app preview override. */
   isReducedTransparency: boolean;
-  /** Raw OS-level accessibility setting. */
-  systemReducedTransparency: boolean;
-  /** Optional in-app override for testing/previewing the opaque fallback. */
-  override: boolean | null;
-  setOverride: (next: boolean | null) => void;
 }
-
 const ReducedTransparencyContext =
   createContext<ReducedTransparencyContextValue>({
     isReducedTransparency: false,
-    systemReducedTransparency: false,
-    override: null,
-    setOverride: () => undefined,
   });
-
-export function resolveReducedTransparency(
-  systemValue: boolean,
-  override: boolean | null
-): boolean {
-  return override !== null ? override : systemValue;
-}
-
 export function ReducedTransparencyProvider({
   children,
 }: {
@@ -40,8 +22,6 @@ export function ReducedTransparencyProvider({
 }) {
   const [systemReducedTransparency, setSystemReducedTransparency] =
     useState(false);
-  const [override, setOverride] = useState<boolean | null>(null);
-
   useEffect(() => {
     if (Platform.OS === "web") {
       return;
@@ -62,7 +42,7 @@ export function ReducedTransparencyProvider({
       "reduceTransparencyChanged",
       (enabled) => {
         setSystemReducedTransparency(Boolean(enabled));
-      }
+      },
     );
 
     return () => {
@@ -71,19 +51,10 @@ export function ReducedTransparencyProvider({
     };
   }, []);
 
-  const value = useMemo<ReducedTransparencyContextValue>(
-    () => ({
-      isReducedTransparency: resolveReducedTransparency(
-        systemReducedTransparency,
-        override
-      ),
-      systemReducedTransparency,
-      override,
-      setOverride,
-    }),
-    [systemReducedTransparency, override]
+  const value = useMemo(
+    () => ({ isReducedTransparency: systemReducedTransparency }),
+    [systemReducedTransparency],
   );
-
   return (
     <ReducedTransparencyContext.Provider value={value}>
       {children}

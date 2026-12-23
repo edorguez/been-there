@@ -68,7 +68,7 @@ func run() error {
 	}
 
 	var (
-		objectStore storage.ObjectStore
+		objectStore *storage.S3Store
 		mediaSvc    *media.Service
 	)
 	if cfg.S3Endpoint != "" && cfg.S3Bucket != "" {
@@ -90,12 +90,12 @@ func run() error {
 	}
 
 	var (
-		pgPinger    health.DependencyPinger
-		userSvc     *users.Service
-		tagsSvc     *tags.Service
-		placesSvc   *places.Service
-		listsSvc    *lists.Service
-		enrichRepo  enrichment.JobRepository
+		pgPinger   health.DependencyPinger
+		userSvc    *users.Service
+		tagsSvc    *tags.Service
+		placesSvc  *places.Service
+		listsSvc   *lists.Service
+		enrichRepo enrichment.JobRepository
 	)
 	if cfg.DatabaseURL != "" {
 		pool, err := db.NewPool(ctx, cfg.DatabaseURL)
@@ -111,7 +111,14 @@ func run() error {
 		queries := sqlcdb.New(pool)
 		userSvc = users.NewService(users.NewPostgresRepository(queries))
 		tagsSvc = tags.NewService(tags.NewPostgresRepository(queries), placesCache)
-		placesSvc = places.NewService(places.NewPostgresRepository(queries).WithTxPool(pool), placesCache).WithObjectStore(objectStore)
+		placesSvc = places.NewService(places.NewPostgresRepository(queries).WithTxPool(pool), placesCache)
+		if objectStore != nil {
+			placesSvc = placesSvc.WithObjectStore(objectStore)
+			if cfg.ClerkSecretKey != "" {
+				cleanup := userSvc.ConfigureDeletions(queries, auth.ClerkAdmin{Secret: cfg.ClerkSecretKey}, objectStore)
+				go cleanup.Run(ctx)
+			}
+		}
 		listsSvc = lists.NewService(lists.NewPostgresRepository(queries))
 		enrichRepo = enrichment.NewPostgresJobRepository(queries)
 		logger.Info("connected to postgresql and applied migrations")

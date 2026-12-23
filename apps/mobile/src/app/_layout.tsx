@@ -1,10 +1,11 @@
 import "@/theme/unistyles";
-import "@/i18n";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useUnistyles } from "react-native-unistyles";
+import { setAppLanguage } from "@/i18n";
+import { loadPreferences } from "@/lib/preferences";
+import { UnistylesRuntime, useUnistyles } from "react-native-unistyles";
 
 import { Toaster } from "@/components/ui/toast";
 import { AuthProvider, useAppAuth } from "@/features/auth/AuthProvider";
@@ -20,50 +21,31 @@ function AppNavigationGate() {
   const router = useRouter();
   const segments = useSegments();
   const { isLoaded, isSignedIn } = useAppAuth();
-  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState<
-    boolean | null
-  >(null);
-
   useEffect(() => {
     let active = true;
-    getHasCompletedOnboarding()
-      .then((completed) => {
-        if (active) {
-          setHasCompletedOnboarding(completed);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setHasCompletedOnboarding(false);
-        }
+    void getHasCompletedOnboarding().then((completed) => {
+      if (!active) return;
+      const target = resolveInitialRoute({
+        isAuthLoaded: isLoaded,
+        isSignedIn,
+        hasCompletedOnboarding: completed,
       });
+      if (!target) return;
+      const current = segments[0];
+      if (target === "/onboarding" && current !== "onboarding")
+        router.replace(target);
+      else if (target === "/(auth)/sign-in" && current !== "(auth)")
+        router.replace(target);
+      else if (
+        target === "/(tabs)" &&
+        (!current || !APP_ROUTE_ROOTS.has(current))
+      )
+        router.replace(target);
+    });
     return () => {
       active = false;
     };
-  }, [segments]);
-
-  useEffect(() => {
-    const target = resolveInitialRoute({
-      isAuthLoaded: isLoaded,
-      isSignedIn,
-      hasCompletedOnboarding,
-    });
-    if (!target) {
-      return;
-    }
-
-    const currentRoot = segments[0];
-    const isInAppRoute = Boolean(currentRoot && APP_ROUTE_ROOTS.has(currentRoot));
-
-    if (target === "/onboarding" && currentRoot !== "onboarding") {
-      router.replace("/onboarding");
-    } else if (target === "/(auth)/sign-in" && currentRoot !== "(auth)") {
-      router.replace("/(auth)/sign-in");
-    } else if (target === "/(tabs)" && !isInAppRoute) {
-      router.replace("/(tabs)");
-    }
-  }, [isLoaded, isSignedIn, hasCompletedOnboarding, segments, router]);
-
+  }, [isLoaded, isSignedIn, segments, router]);
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
@@ -78,6 +60,15 @@ function AppNavigationGate() {
 }
 
 export default function RootLayout() {
+  useEffect(() => {
+    void loadPreferences().then(({ mode, language }) => {
+      if (mode) {
+        UnistylesRuntime.setAdaptiveThemes(false);
+        UnistylesRuntime.setTheme(mode);
+      }
+      if (language) void setAppLanguage(language);
+    });
+  }, []);
   const { rt } = useUnistyles();
   const isDark = rt.themeName === "dark";
 

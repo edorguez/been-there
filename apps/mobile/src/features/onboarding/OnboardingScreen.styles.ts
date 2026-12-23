@@ -1,14 +1,10 @@
 import { StyleSheet } from "react-native-unistyles";
 
 export const styles = StyleSheet.create((theme) => ({
-  root: {
-    flex: 1,
-    backgroundColor: theme.colors.background.canvas,
-  },
   content: {
     flex: 1,
     paddingHorizontal: theme.spacing.md,
-    paddingTop: theme.spacing.xxl + theme.spacing.sm,
+
     paddingBottom: theme.spacing.xl,
     justifyContent: "space-between",
   },
@@ -18,29 +14,25 @@ export const styles = StyleSheet.create((theme) => ({
     justifyContent: "space-between",
   },
   centerArea: {
-    flex: 1,
+    flexGrow: 1,
+    paddingVertical: theme.spacing.md,
     justifyContent: "center",
     gap: theme.spacing.md,
   },
   card: {
     gap: theme.spacing.md,
   },
-  visualOrbit: {
-    width: 72,
-    height: 72,
-    borderRadius: theme.radius.xl,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: theme.colors.brand.primarySoft,
-    borderWidth: 1,
-    borderColor: theme.colors.background.glassBorder,
-  },
   title: {
     ...theme.typography.display,
+    fontSize: 38,
+    lineHeight: 43,
+    letterSpacing: -1.2,
     color: theme.colors.text.primary,
   },
   body: {
     ...theme.typography.body,
+    fontSize: 18,
+    lineHeight: 26,
     color: theme.colors.text.secondary,
   },
   permissionCard: {
@@ -71,7 +63,7 @@ export const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing.sm,
   },
   dot: {
-    height: 8,
+    height: 5,
     borderRadius: theme.radius.pill,
   },
   dotActive: {
@@ -79,7 +71,7 @@ export const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.brand.primary,
   },
   dotInactive: {
-    width: 8,
+    width: 20,
     backgroundColor: theme.colors.border.strong,
   },
 }));

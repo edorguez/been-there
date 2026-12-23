@@ -13,6 +13,7 @@ import (
 type Querier interface {
 	AddPlaceToList(ctx context.Context, arg AddPlaceToListParams) (int64, error)
 	AddTagToPlace(ctx context.Context, arg AddTagToPlaceParams) error
+	ClaimAccountDeletion(ctx context.Context) (AccountDeletion, error)
 	ClearPlaceTags(ctx context.Context, arg ClearPlaceTagsParams) error
 	CreateCustomTag(ctx context.Context, arg CreateCustomTagParams) (Tag, error)
 	CreateEnrichmentJob(ctx context.Context, arg CreateEnrichmentJobParams) (EnrichmentJob, error)
@@ -23,6 +24,7 @@ type Querier interface {
 	DeleteList(ctx context.Context, arg DeleteListParams) (int64, error)
 	DeletePlace(ctx context.Context, arg DeletePlaceParams) (int64, error)
 	DeletePlacePhoto(ctx context.Context, arg DeletePlacePhotoParams) (int64, error)
+	FinishAccountDeletion(ctx context.Context, userID uuid.UUID) error
 	GetEnrichmentJobByID(ctx context.Context, arg GetEnrichmentJobByIDParams) (EnrichmentJob, error)
 	GetListByID(ctx context.Context, arg GetListByIDParams) (GetListByIDRow, error)
 	GetPlaceByID(ctx context.Context, arg GetPlaceByIDParams) (GetPlaceByIDRow, error)
@@ -31,6 +33,7 @@ type Querier interface {
 	GetTagBySlugForUser(ctx context.Context, arg GetTagBySlugForUserParams) (Tag, error)
 	GetUserByClerkID(ctx context.Context, clerkUserID string) (User, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (User, error)
+	IdentityDeleted(ctx context.Context, userID uuid.UUID) error
 	ListPhotosByPlaceIDs(ctx context.Context, arg ListPhotosByPlaceIDsParams) ([]PlacePhoto, error)
 	ListPlacePhotos(ctx context.Context, arg ListPlacePhotosParams) ([]PlacePhoto, error)
 	ListPlacesInList(ctx context.Context, arg ListPlacesInListParams) ([]ListPlacesInListRow, error)
@@ -40,6 +43,7 @@ type Querier interface {
 	ListUserLists(ctx context.Context, userID uuid.UUID) ([]ListUserListsRow, error)
 	RemovePlaceFromList(ctx context.Context, arg RemovePlaceFromListParams) (int64, error)
 	RemoveTagFromPlace(ctx context.Context, arg RemoveTagFromPlaceParams) error
+	RequestAccountDeletion(ctx context.Context, arg RequestAccountDeletionParams) (int64, error)
 	SearchPlaces(ctx context.Context, arg SearchPlacesParams) ([]SearchPlacesRow, error)
 	UpdateCustomTag(ctx context.Context, arg UpdateCustomTagParams) (Tag, error)
 	UpdateEnrichmentJobStatus(ctx context.Context, arg UpdateEnrichmentJobStatusParams) (EnrichmentJob, error)

@@ -23,6 +23,22 @@ type UpdateMeRequest struct {
 // RegisterRoutes attaches /v1/me endpoints to the Huma v2 API.
 func RegisterRoutes(api huma.API, svc *Service, authMiddleware func(ctx huma.Context, next func(huma.Context))) {
 	sec := []map[string][]string{{"BearerAuth": {}}}
+	huma.Register(api, huma.Operation{
+		OperationID: "delete-me", Method: http.MethodDelete, Path: "/v1/me", DefaultStatus: http.StatusAccepted,
+		Summary: "Delete my data and queue permanent identity and media removal", Tags: []string{"Users"}, Security: sec, Middlewares: huma.Middlewares{authMiddleware},
+	}, func(ctx context.Context, _ *struct{}) (*struct{}, error) {
+		u, ok := auth.UserFromContext(ctx)
+		if !ok {
+			return nil, huma.Error401Unauthorized("Authentication required")
+		}
+		if svc == nil || svc.deletions == nil {
+			return nil, huma.Error503ServiceUnavailable("Account deletion unavailable")
+		}
+		if err := svc.deletions.request(ctx, u); err != nil {
+			return nil, huma.Error500InternalServerError("Could not request deletion")
+		}
+		return nil, nil
+	})
 
 	huma.Register(api, huma.Operation{
 		OperationID: "get-me",

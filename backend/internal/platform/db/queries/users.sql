@@ -92,3 +92,26 @@ RETURNING
     default_city,
     created_at,
     updated_at;
+
+-- name: RequestAccountDeletion :execrows
+WITH removed AS (
+    DELETE FROM users WHERE users.id = @user_id AND users.clerk_user_id = @clerk_user_id
+    RETURNING id, clerk_user_id
+)
+INSERT INTO account_deletions (user_id, clerk_user_id)
+SELECT id, clerk_user_id FROM removed;
+
+-- name: ClaimAccountDeletion :one
+UPDATE account_deletions SET next_attempt = NOW() + INTERVAL '2 minutes'
+WHERE user_id = (
+    SELECT d.user_id FROM account_deletions d WHERE d.next_attempt <= NOW()
+    ORDER BY d.next_attempt LIMIT 1 FOR UPDATE SKIP LOCKED
+)
+RETURNING *;
+
+-- name: IdentityDeleted :exec
+UPDATE account_deletions SET identity_deleted = TRUE, next_attempt = NOW() + INTERVAL '20 minutes'
+WHERE user_id = @user_id;
+
+-- name: FinishAccountDeletion :exec
+DELETE FROM account_deletions WHERE user_id = @user_id;

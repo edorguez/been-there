@@ -1,6 +1,6 @@
 # `been-there` Store Assets Blueprint (`en-US` & `es-419`)
 
-Visual system: **Halftone Cyan** (`#FFFFFF`, `#EEF6FF`, `#00A3D9`, `#0B3D91`, `#FF5CAE`) + **Apple Liquid Glass**.
+Follow the [mobile design](../MOBILE-DESIGN.md) with solid backgrounds and the cyan palette (`#FFFFFF`, `#EEF6FF`, `#00A3D9`, `#0B3D91`, `#FF5CAE`) and glass navigation.
 
 ## Export Sizes
 - **iOS App Store:** `1290×2796` (6.9"/6.7") & `1242×2688` (6.5")

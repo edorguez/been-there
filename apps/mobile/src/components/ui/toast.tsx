@@ -22,6 +22,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { alpha, motion, readableOn, useKit, type Colors } from '@/lib/kit';
+import { ACTIVE_BRAND_PRESET } from '@/theme/brandPalette';
 
 // ─── Store ────────────────────────────────────────────────────────────────────
 
@@ -1070,7 +1071,7 @@ function toneOf(type: ToastType, c: Colors, dark: boolean) {
     success: c.success,
     error: c.danger,
     warning: c.warning,
-    info: dark ? '#60a5fa' : '#2563eb',
+    info: ACTIVE_BRAND_PRESET[dark ? 'dark' : 'light'].cyan,
   };
   return tones[type];
 }

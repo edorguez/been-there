@@ -9,7 +9,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useUnistyles } from "react-native-unistyles";
 
-import { GlassSurface } from "@/components/GlassSurface";
+import { SolidCard } from "@/components/SolidCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { buildRouletteSequence } from "@/features/tonight/roulette";
@@ -103,7 +103,7 @@ export function PickForUsModal({
       onRequestClose={onClose}
     >
       <View style={styles.backdrop}>
-        <GlassSurface style={styles.card}>
+        <SolidCard style={styles.card}>
           <Badge variant="soft" tone="accent">
             {isSpinning ? t("tonight.spinning") : t("tonight.winnerBadge")}
           </Badge>
@@ -125,9 +125,7 @@ export function PickForUsModal({
           <View style={styles.actions}>
             {displayed && !isSpinning && (
               <Button
-                variant="gradient"
-                color={theme.colors.brand.gradientStart}
-                gradientTo={theme.colors.brand.gradientEnd}
+                variant="primary"
                 pill
                 block
                 onPress={() => onSelectWinner(displayed)}
@@ -149,7 +147,7 @@ export function PickForUsModal({
               {t("kit.close")}
             </Button>
           </View>
-        </GlassSurface>
+        </SolidCard>
       </View>
     </Modal>
   );

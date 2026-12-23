@@ -20,11 +20,11 @@ When deciding where to hang out with friends (e.g., bars, nightclubs, restaurant
 ## 2. User Experience & Functional Requirements
 
 ### 2.1 First-Launch Onboarding & Permissions
-1. **Animated Walkthrough (First Launch Only):** 3–4 fluid, Reanimated-driven onboarding slides with custom visuals and concise summaries explaining:
+1. **Animated Walkthrough (First Launch Only):** three animated SVG slides with a reduced-motion fallback with custom visuals and concise summaries explaining:
    - Your personal city map (photo pins + clusters)
    - Zero-friction saving (Google Maps, GPS, Instagram screenshots)
    - Smart filtering & "Tonight Mode"
-2. **Contextual Permissions Step:**
+2. **Contextual Permissions Step** (also reached via Skip)
    - **Location (Foreground GPS):** Explains why GPS is needed to center on the user's current city. If denied, gracefully falls back to manual city selection (defaulting to Caracas).
    - **iOS App Tracking Transparency (ATT):** Requested politely on iOS for Unity LevelPlay ad compliance.
 3. **Authentication Gate:** Transitions smoothly into **Clerk** Sign In / Sign Up (**Google OAuth**, **Sign in with Apple** [mandatory for iOS App Store], and **Email + Password**). Account is mandatory.
@@ -85,13 +85,15 @@ Every place supports rich multi-dimensional filtering (solving *"a nightclub tha
 
 ---
 
-## 3. Design System & Single-Variable Brand Theme
+### 2.9 Profile and account
+- Settings shows a circular profile with 18 bundled ExpoKit pixel avatars, light or dark appearance, language, log out and confirmed account deletion. No avatar uploads, design controls or onboarding replay.
+- Authenticated `DELETE /v1/me` removes owned database data and accepts durable Clerk and media cleanup with HTTP 202. See [mobile design and deletion operations](MOBILE-DESIGN.md).
+
+## 3. Design System and Brand Theme
 
 - **ExpoKit Pro first** — Start every screen, navigation element and control with [ExpoKit](https://expokit.in). Adapt its local TypeScript components and compose missing patterns from kit primitives. Feed `KitProvider` from the existing Unistyles theme so color mode and brand stay in sync. Keep colocated styles and bilingual labels throughout.
-- **Apple-inspired Liquid Glass** — Use ExpoKit Glass for tabs, floating controls, cards and sheets. Keep photography crisp and text legible over busy maps. Use native Liquid Glass where supported, Android blur via `GlassProvider` and `GlassBackdrop` where available, and frosted or opaque surfaces when blur is unavailable or transparency is reduced. Support light and dark modes.
-- **One-Variable Accent Switching (`apps/mobile/src/theme/brandPalette.ts`):**
-  - Changing **`ACTIVE_BRAND_PRESET`** (e.g., `'terracotta' | 'amber' | 'violet' | 'emerald' | 'cobalt'` or a custom brand palette entry) updates every brand accent across the entire app automatically: primary buttons, active chips, map pin halos, route indicators, focus rings, gradients, and dark-mode luminance-adapted variants.
-  - Components **never** reference raw brand hex codes — only semantic Unistyles theme tokens (`theme.colors.brand.primary`, `brand.soft`, `brand.onPrimary`, `brand.halo`, etc.).
+- **Apple-inspired Liquid Glass** — Use ExpoKit Glass for tabs, floating controls and sheet shells. Keep photography crisp and text legible over busy maps. Use native Liquid Glass where supported, Android blur via `GlassProvider` and `GlassBackdrop` where available, and frosted or opaque surfaces when blur is unavailable or transparency is reduced. Support light and dark modes.
+- **Fixed palette and opaque surfaces** — Use the single `ACTIVE_BRAND_PRESET` in `apps/mobile/src/theme/brandPalette.ts`. Apply semantic tokens to a solid neutral canvas, opaque cards, dialogs and toasts. Use deep blue for primary light-mode actions, cyan for highlights, and pink sparingly.
 - **Motion Craft:** `react-native-reanimated` springs, shared-element-style transitions, gesture-driven bottom sheets, skeleton shimmers, and calibrated `expo-haptics` on key interactions.
 
 ---

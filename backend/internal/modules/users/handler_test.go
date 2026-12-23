@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -265,5 +266,80 @@ func TestPostgresRepository_Integration(t *testing.T) {
 	}
 	if updated.PreferredLanguage != users.LangEnglishUS || updated.DefaultCity != "Valencia" {
 		t.Fatalf("unexpected updated profile: %+v", updated)
+	}
+}
+
+type fakeCleaner struct{}
+
+func (fakeCleaner) DeleteIdentity(context.Context, string) error     { return nil }
+func (fakeCleaner) DeleteUserMedia(context.Context, uuid.UUID) error { return nil }
+
+func TestAccountDeletion(t *testing.T) {
+	ctx := context.Background()
+	dsn := os.Getenv("DATABASE_URL")
+	if dsn == "" {
+		t.Skip("DATABASE_URL required for integration")
+	}
+	pool, err := db.NewPool(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	if err := db.Migrate(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	q := sqlcdb.New(pool)
+	svc := users.NewService(users.NewPostgresRepository(q))
+	svc.ConfigureDeletions(q, fakeCleaner{}, fakeCleaner{})
+	secret := uuid.NewString()
+	verifier, err := auth.NewJWTVerifier("", secret)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler, _ := httpserver.New(httpserver.Dependencies{UserService: svc, TokenVerifier: verifier})
+	issue := func() (auth.AuthenticatedUser, string) {
+		subject := "user_" + uuid.NewString()
+		u, err := svc.EnsureUser(ctx, auth.Claims{ClerkUserID: subject})
+		if err != nil {
+			t.Fatal(err)
+		}
+		token, err := auth.SignHS256(secret, map[string]any{"sub": subject, "exp": time.Now().Add(time.Minute).Unix()})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return u, token
+	}
+	owner, token := issue()
+	other, otherToken := issue()
+	defer func() {
+		if _, err := pool.Exec(ctx, "DELETE FROM users WHERE id IN ($1,$2)", owner.ID, other.ID); err != nil {
+			t.Error(err)
+		}
+		if err := q.FinishAccountDeletion(ctx, owner.ID); err != nil {
+			t.Error(err)
+		}
+	}()
+	for _, tc := range []struct {
+		method, token string
+		status        int
+	}{
+		{http.MethodDelete, "", 401},
+		{http.MethodDelete, token, 202},
+		{http.MethodDelete, token, 202},
+		{http.MethodGet, token, 401},
+		{http.MethodGet, otherToken, 200},
+	} {
+		req := httptest.NewRequest(tc.method, "/v1/me", nil)
+		if tc.token != "" {
+			req.Header.Set("Authorization", "Bearer "+tc.token)
+		}
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		if rec.Code != tc.status {
+			t.Fatalf("%s got %d expected %d: %s", tc.method, rec.Code, tc.status, rec.Body.String())
+		}
+	}
+	if _, err := svc.GetMe(ctx, owner.ID); !errors.Is(err, users.ErrUserNotFound) {
+		t.Errorf("deleted owner: %v", err)
 	}
 }

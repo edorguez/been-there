@@ -47,7 +47,7 @@
 - [x] **T3.1 — Expo Router, ExpoKit Pro Glass & Unistyles Theme Integration** *(Depends on: Checkpoint 2)*
   - In `apps/mobile`, authenticate the ExpoKit CLI locally, add Glass and Map, and verify the Explore demo runs on iOS and Android development builds. Check [Pro terms](https://expokit.in/terms) before publishing source in this public MIT repository. Keep credentials private and document reproducible CI setup.
   - Wrap Expo Router in `KitProvider` driven by Unistyles. Build tabs, modals, buttons, cards, chips, sheets, loading states and haptics with ExpoKit. Carry this system through onboarding, auth and all later screens.
-  - Verify brand switching, English and Spanish labels, light/dark contrast, reduced transparency and Glass fallbacks on both platforms.
+  - Verify the fixed palette, English and Spanish labels, light/dark contrast, reduced transparency and Glass fallbacks on both platforms.
 - [x] **T3.2 — Animated First-Launch Onboarding, Permissions & Clerk Auth** *(Depends on: T3.1)*
   - Multi-step animated onboarding slides -> contextual Location + iOS ATT permission step -> Clerk Login/Sign Up (Google, Apple, Email) -> persisted onboarding flag.
 - [x] **T3.3 — ExpoKit Map → Explore, Photo Pins & Smooth Clustering** *(Depends on: T3.2)*
@@ -93,12 +93,18 @@
 
 ---
 
+### Mobile redesign follow-up to Checkpoint 5
+
+- [x] **T5.4 — Mobile redesign and account controls** *(Depends on Checkpoint 5)*
+  - Apply [approved mobile design](MOBILE-DESIGN.md) to onboarding, Explore, Settings and shared surfaces. Remove decorative backgrounds, preview controls, palette generation and replay logic throughout.
+  - Verify the 18 bundled avatars, translations, preferences, API contract, deletion isolation and retry behavior. Keep native glass on navigation and floating controls.
+
 ## Phase 6 — Automated E2E Testing (Playwright), Hardening & Store Assets
 **Branch:** `feat/phase-6-e2e-and-store-prep`
 
 - [ ] **T6.1 — Playwright E2E Suite (Expo Web) & GitHub Actions CI Job** *(Depends on: Checkpoint 5)*
   - Configure Playwright against `apps/mobile` web export (`expo export --platform web`).
-  - Cover core journeys: onboarding walkthrough -> preview/auth gate -> Explore map & city switch -> 3-detent sheet & filters -> Tonight Mode roulette -> Settings (`es-419` / `en-US`, Light/Dark, Reduced Transparency, Halftone Cyan preset).
+  - Cover core journeys: onboarding walkthrough -> preview/auth gate -> Explore map & city switch -> 3-detent sheet & filters -> Tonight Mode roulette -> Settings (`es-419` / `en-US`, Light/Dark, system Reduce Transparency, pixel avatar persistence, logout, deletion confirmation).
   - Add a free Ubuntu Playwright job to `.github/workflows/ci.yml` with trace/screenshot artifacts on failure.
 - [ ] **T6.2 — SDK Hardening & Native Dev Build QA Pass** *(Depends on: T6.1)*
   - Migrate `@clerk/clerk-expo` -> `@clerk/expo` (removes deprecation warning).
@@ -130,7 +136,7 @@
 **Branch:** `feat/phase-8-web-app`
 
 - [ ] **T8.1 — `apps/web/` Scaffold & Shared Theme/API Integration** *(Depends on: Checkpoint 7)*
-  - Extract reusable Halftone Cyan theme tokens into a shared workspace package and wire `packages/api-client/` + Clerk web auth.
+  - Extract reusable fixed brand tokens into a shared workspace package and wire `packages/api-client/` + Clerk web auth.
 - [ ] **T8.2 — Web Map Explore, Lists & Cross-Browser Playwright E2E** *(Depends on: T8.1)*
   - Build web Explore map, filters, Place Detail, and Personal Lists using compatible Glass surfaces + CSS backdrop-blur fallbacks, verified across Chromium/WebKit/Firefox with Playwright.
 - [ ] **🛑 HUMAN CHECKPOINT 8:** Open Checkpoint 8 PR, confirm CI passes, review & merge.

@@ -149,6 +149,7 @@ export default function SettingsScreen() {
           <AdBannerSlot placement="settings" />
         </ScrollView>
         <Dialog
+          accent={theme.colors.brand.primary}
           open={panel !== null}
           onOpenChange={(v) => {
             if (!v) setPanel(null);

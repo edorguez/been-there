@@ -28,6 +28,8 @@ Three SVG scenes show a Caracas map, a saved café and the Tonight wheel. The ca
 
 Appearance and language follow the device until explicitly selected. Persist the choices in native SecureStore or web local storage with an in-memory fallback. Keep English and Latin American Spanish labels in sync. The profile uses Clerk's display name, username or email and a circular avatar. The ExpoKit picker contains 18 pixel illustrations. Done stores the stable ID in Clerk user metadata. Treat this as untrusted display data and only render IDs found in the bundled catalog. Cancel discards the draft. No file, camera or remote avatar input is available.
 
+Language and appearance use stacked ExpoKit dialog actions with primary-colored labels. Omit the flex style for stacked buttons. Passing `null` directly to a native Pressable crashes Unistyles 3.9.1.
+
 Log out clears the local place cache and ends the session. Account deletion requires separate destructive confirmation. The client reports a request only after HTTP 202. Failure before acceptance keeps the user signed in.
 
 ## Deletion operations

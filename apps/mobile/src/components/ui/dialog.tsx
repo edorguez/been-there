@@ -397,7 +397,7 @@ export function Dialog({
             disabled={a.disabled || (spinning !== null && spinning !== i)}
             onPress={() => run(a, i)}
             style={[
-              stacked ? null : styles.flex,
+              stacked ? undefined : styles.flex,
               k > 0 && (stacked ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: separator } : { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: separator }),
             ]}
           />
@@ -424,7 +424,8 @@ export function Dialog({
             loading={spinning === i}
             disabled={a.disabled || (spinning !== null && spinning !== i)}
             onPress={() => run(a, i)}
-            style={stacked ? null : styles.flex}
+            // Unistyles inspects native Pressable styles with Object.keys. Omit the style for stacked actions.
+            style={stacked ? undefined : styles.flex}
           />
         );
       })}

@@ -26,7 +26,6 @@ export function toKitThemeConfig(theme: AppTheme): KitThemeConfig {
       theme.mode === "light"
         ? theme.colors.text.primary
         : theme.colors.brand.onPrimary,
-    info: theme.colors.brand.cyan,
     success: theme.colors.status.openNow,
     danger: theme.colors.status.danger,
     ring: theme.colors.brand.primary,

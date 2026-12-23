@@ -17,7 +17,7 @@ Use the semantic colors derived from the single fixed `ACTIVE_BRAND_PRESET` in `
 
 - `Screen` provides the canvas. `SolidCard` composes ExpoKit Card for sign-in, permission prompts, lists, place details, editing, imports, Settings and standalone dialogs. Explore place cards use opaque fills even when selected.
 - Keep native glass for the tab bar, map controls and sheet shells. The flat page behind tabs produces subtler blur. Keep the backdrop for Android and respect system Reduce Transparency. Preserve all three sheet heights, map attribution and ad clearance. Opaque mood chips keep map labels from competing with their text.
-- ExpoKit toasts inherit the opaque popover color. Keep their entrance, swipe dismissal, glow and status icons. Info uses cyan, success green and errors red.
+- ExpoKit toasts inherit the opaque popover color. Keep their entrance, swipe dismissal, glow and status icons. Info reads cyan directly from the fixed brand palette because ExpoKit sync replaces the kit color definitions. Success uses green and errors use red.
 - Expo Router files re-export feature screens. Keep styles next to those components outside the route directory to prevent spurious routes.
 
 ## First launch

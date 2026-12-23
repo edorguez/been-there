@@ -22,6 +22,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { alpha, motion, readableOn, useKit, type Colors } from '@/lib/kit';
+import { ACTIVE_BRAND_PRESET } from '@/theme/brandPalette';
 
 // ─── Store ────────────────────────────────────────────────────────────────────
 
@@ -920,7 +921,7 @@ function IslandToaster({ store, toasts, duration, offset, haptics, reduceMotion,
 
   const bg = dark ? mix('#000000', colors.foreground, 0.05) : '#000000';
   const fg = readableOn(bg);
-  const tone = !shown || shown.type === 'default' || shown.type === 'loading' ? mix(fg, bg, 0.25) : toneOf(shown.type, colors);
+  const tone = !shown || shown.type === 'default' || shown.type === 'loading' ? mix(fg, bg, 0.25) : toneOf(shown.type, colors, true);
   const capR = radius.capsule(CAP_H);
   const cardR = Math.max(capR, radius.scale(30));
 
@@ -1063,14 +1064,14 @@ function mix(a: string, b: string, t: number) {
   return toHex(x.map((v, i) => v + ((y[i] ?? v) - v) * t));
 }
 
-function toneOf(type: ToastType, c: Colors) {
+function toneOf(type: ToastType, c: Colors, dark: boolean) {
   const tones: Record<ToastType, string> = {
     default: c.foreground,
     loading: c.mutedForeground,
     success: c.success,
     error: c.danger,
     warning: c.warning,
-    info: c.info,
+    info: ACTIVE_BRAND_PRESET[dark ? 'dark' : 'light'].cyan,
   };
   return tones[type];
 }
@@ -1096,7 +1097,7 @@ interface Look {
 }
 
 function theme(variant: Exclude<ToasterVariant, 'island'>, type: ToastType, c: Colors, dark: boolean): Look {
-  const tone = toneOf(type, c);
+  const tone = toneOf(type, c, dark);
   if (variant === 'minimal') {
     return {
       bg: c.foreground,

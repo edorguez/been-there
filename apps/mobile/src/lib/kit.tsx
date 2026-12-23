@@ -52,7 +52,6 @@ export interface Colors {
   accent: string;
   accentForeground: string;
   success: string;
-  info:string;
   warning: string;
   danger: string;
   dangerForeground: string;
@@ -388,7 +387,6 @@ const light: Colors = {
   accent: '#18181b',
   accentForeground: '#ffffff',
   success: '#16a34a',
-  info: '#64748b',
   warning: '#f59e0b',
   danger: '#e5484d',
   dangerForeground: '#ffffff',
@@ -413,7 +411,6 @@ const dark: Colors = {
   accent: '#fafafa',
   accentForeground: '#09090b',
   success: '#3dd68c',
-  info: '#64748b',
   warning: '#ffb224',
   danger: '#ff6369',
   dangerForeground: '#ffffff',
